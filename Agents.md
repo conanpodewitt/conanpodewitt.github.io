@@ -2,9 +2,13 @@
 
 Personal website for **Conan (Po) Dewitt**. Static files on GitHub Pages, custom domain `conanpodewitt.com`.
 
-**No build step, no npm, no JS runtime, no runtime network besides user-initiated clicks and the one YouTube iframe.** The page is a single HTML file plus vendored Bootswatch Sketchy CSS and self-hosted fonts. Do not add Google Fonts, CDNs, analytics, or extra auto-loaded embeds.
+**No build step, no npm, no runtime CDN.** Sketchy Bootswatch chrome (header + footer) with a vendored Three.js cube in `<main>`. Do not add Google Fonts, CDNs, analytics, or auto-loaded embeds.
 
-This is **not** a 3D / CRT / Three.js site. There is no `src/`, no ES modules, no `plain.html`, and no companion models. `pioneer.png` is in the repo but unused by the live page.
+This is **not** the old CRT desktop and not a CV-on-the-page layout. Do not rebuild CSS3D monitors, companion models, or put CV sections back unless asked.
+
+## Keep this file current
+
+When you learn something durable about this repo — layout, vendor gotchas, how to preview, verification pitfalls, content rules — **edit `Agents.md` in the same turn**. Put the fact in the section it belongs to; do not append a session diary. Skip one-off noise (a hung Chrome PID, a typo you already fixed). The next agent should not have to rediscover it.
 
 ## Live site
 
@@ -14,34 +18,46 @@ This is **not** a 3D / CRT / Three.js site. There is no `src/`, no ES modules, n
 | Repo | https://github.com/conanpodewitt/conanpodewitt.github.io |
 | CNAME | `conanpodewitt.com` |
 
-Default remote branch is `main` (Pages). Work on `dev`. Preview with `python3 -m http.server 8000` from the repo root, or open `index.html` directly.
+Default remote branch is `main` (Pages). Work on `dev`.
+
+Preview from the repo root: `python3 -m http.server 8000`. ES modules will not run from `file://`.
+
+**Port 8000 is often already taken.** Conan commonly leaves that server running. `Address already in use` is not a failed preview. Check first (`lsof -nP -iTCP:8000 -sTCP:LISTEN` or `curl -sI http://127.0.0.1:8000/`). If it is serving this tree, reuse it. Only bind another port when 8000 is a different process.
 
 ## Layout
 
 ```
-index.html                      single-page CV (markup + page CSS)
-CNAME                           conanpodewitt.com
-LICENSE                         MIT
-static/css/bootstrap.css        Bootswatch Sketchy 5.3.6 (MIT), fonts rewritten to local files
-static/fonts/                   cabin-sketch.woff2, neucha-latin.woff2, neucha-cyrillic.woff2
-static/files/conanpodewitt.pdf  resume download
-static/images/                  favicon.ico, face.png (header), pioneer.png (unused)
-docs/                           empty, unused
+index.html                                      page shell (header, #viewport, footer, import map)
+src/cube.js                                     Three.js scene (orbit cube)
+static/vendor/three/three.module.js             Three.js r185.1 WebGL build (MIT; imports ./three.core.js)
+static/vendor/three/three.core.js               Three.js r185.1 core
+static/vendor/three/addons/controls/OrbitControls.js
+static/css/bootstrap.css                        Bootswatch Sketchy 5.3.6, local @font-face
+static/fonts/                                   cabin-sketch.woff2, neucha-latin.woff2, neucha-cyrillic.woff2
+static/files/conanpodewitt.pdf                  resume download
+static/images/                                  favicon.ico, face.png (header), pioneer.png (unused)
 ```
 
-`static/vendor/` may exist locally as empty leftover directories from an abandoned CRT experiment. It is not part of the live site. Do not vendor Three.js or other libraries there.
+`.gitignore` `/vendor` ignores a **root** `vendor/` only (Jekyll/bundler). `static/vendor/` is committed.
+
+Import map in `index.html`:
+
+- `"three"` → `./static/vendor/three/three.module.js`
+- `"three/addons/"` → `./static/vendor/three/addons/`
+
+r185 is **two** build files, not one. `three.module.js` does `from './three.core.js'`; both must sit in the same directory or the cube never starts. `OrbitControls.js` imports `'three'` only — without the import map that addon 404s. Do not vendor extra empty `addons/*` trees from the old CRT experiment.
 
 ## Page structure
 
-Sticky cream header + centred column + cream footer.
+Sticky cream header + full-bleed cube well + cream footer. `body` is a column flex; `html,body` are `overflow: hidden` so the page does not scroll.
 
-- Column: `.site-inner` is `50vw` (max 980px, min 320px); `90vw` below 1000px.
-- Header: name, subtitle `Software Engineer · Perth · Western Australia`, contact buttons (LinkedIn, GitHub, Email, Resume).
-- Face photo (`static/images/face.png`) sits to the right on `md+`; CSS `spinY` 5s loop. Hidden on small screens. `onerror` hides a missing file.
-- Sections, in order: **About** (`#about`), **Experience** (`#experience`), **Education** (`#education`), **Projects** (`#projects`).
-- Footer: `© 2026 Conan (Po) Dewitt. All rights reserved.`
+- Header column: `.site-inner` is `50vw` (max 980px, min 320px); `90vw` below 1000px.
+- Header is name (`h1` ~1.85rem, `line-height: 1`) plus tagline left under it. No LinkedIn / GitHub / Email / Resume in the bar (parked for a later screen-reader / plain mode). Restore with `btn-outline-primary btn-sm`: LinkedIn `https://www.linkedin.com/in/conanpodewitt/`, GitHub `https://github.com/conanpodewitt`, `mailto:conanpodewitt@gmail.com`, resume `static/files/conanpodewitt.pdf`. `.header-left` is `width: fit-content`. `.header-top` padding `0.4rem 0`. Header height stays face-capped at 56px on `md+`.
+- Face photo (`static/images/face.png`) is `56px`, right side on `md+`; CSS `spinY` 5s loop. Hidden on small screens. Mid-spin it looks like a thin sliver — that is the 3D rotate, not a crop bug.
+- `<main>` is `flex: 1; min-height: 0`. `#viewport` fills it. Canvas is transparent (`alpha: true`) so `--cream-page` shows through.
+- Footer: `© 2026 Conan (Po) Dewitt. All rights reserved.` Padding `0.3rem 0`, type `0.8rem`. Chrome is kept compact so the cube well gets the leftover height.
 
-Theme overlay (in `index.html` `:root`), on top of Sketchy:
+Theme overlay (in `index.html` `:root`):
 
 | Token | Value |
 | --- | --- |
@@ -51,60 +67,51 @@ Theme overlay (in `index.html` `:root`), on top of Sketchy:
 | `--muted-color` | `#401F3E` |
 | `--accent` | `#861657` |
 
-Headings use Sketchy’s **Cabin Sketch**; body uses **Neucha**. Both are already self-hosted via `@font-face` in `bootstrap.css`.
+Headings use Sketchy’s **Cabin Sketch**; body uses **Neucha**. Both are self-hosted via `@font-face` in `bootstrap.css`.
 
-## How to edit CV copy
+## Cube scene (`src/cube.js`)
 
-**`index.html` is the source of truth for the public page.** There is no content module.
+- Faces are flat cream fills (`MeshBasicMaterial`, six slight palette tints around `#FEFAE0` / `#FAEDCD`) so lighting cannot turn them taupe. Slightly inset (`0.99`) so ink sits outside.
+- Edges are twelve **seeded wobble tubes** (`CatmullRomCurve3` + `TubeGeometry`, Sketchy ink `#333`) plus small ink spheres at the eight corners. Stroke is a **world** radius (`STROKE_WORLD` `0.0055`); tubes are rebuilt as `radius = STROKE_WORLD / scale` whenever `frameCube` changes scale, so enlarging the cube does not fatten the pen. Not `EdgesGeometry`. Wobble is small (about 60% of the first sketch pass, 0 at corners) and fixed so the drawing does not crawl while orbiting. No extra vendor files. No scene lights — fill is the palette, silhouette is the ink.
+- Accent `#861657` is for links, not the cube fill.
+- Cube group scale is **1.4** on landscape (`aspect >= 1`) and **1.08** on a tall/narrow well so it fills the screen without clipping. `minDistance` tracks scale (`1.1 × scale`). `OrbitControls`: drag/touch orbit, wheel/pinch zoom, **no pan**, no auto-rotate, damping on.
+- `ResizeObserver` on `#viewport`; pixel ratio capped at 2.
+- Animation pauses while the tab is hidden.
+- If WebGL cannot start, a one-line fallback is shown in `#viewport` (`WebGL is not available in this browser.`). Headless Chrome with `--disable-gpu` always hits this; it is not a site regression.
 
-Use the existing item classes; do not invent a new section pattern:
+## Verification
 
-| Class | Use |
-| --- | --- |
-| `.item-container` | One employer / degree / project block |
-| `.item-name` | Org or project title |
-| `.item-meta` | Org-level span, contract, location |
-| `.item-description` | Prose |
-| `.sub-item` | One role under an employer / one degree |
-| `.sub-item-title` | Role or degree name |
-| `.sub-item-meta` | Dates and duration |
+- Reuse port 8000 when it is already this repo (see Preview). Do not fight the existing server.
+- Headless cube screenshots need a software GL path: `--enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader --enable-webgl`. Do **not** pass `--disable-gpu`.
+- `src/cube.js` runs a continuous `requestAnimationFrame` loop, so Chrome `--virtual-time-budget` never settles and the process hangs. Screenshot with a process timeout, or CDP `Page.captureScreenshot` after `Runtime.evaluate`.
+- Confirmed: canvas fills leftover height between header and footer; page does not scroll; drag-orbit works; all network is same-origin (three.module + three.core + OrbitControls + local fonts). No YouTube iframe.
 
-Durations in the HTML are **hand-written** and go stale. Recalculate inclusive months if you change dates; do not invent new jobs, dates, or skills.
+## Content
 
-### Facts the HTML already has (do not regress)
+The public page has **no CV body**. Resume download path: `static/files/conanpodewitt.pdf`.
 
-- Rocket Software — Software Engineering Intern (NextGen), Feb 2026 – Present, Perth, on-site.
-- Sir Charles Gairdner Hospital — Full-stack Developer, Apr 2024 – **Jan 2026** (ended). Work experience student Jan 2024 – Mar 2024.
-- City of Bayswater — Shift Supervisor Apr 2024 – Dec 2024; Swim Instructor Sep 2020 – Apr 2024.
-- UWA Master of Professional Engineering (Software Engineering), Jul 2023 – **Nov 2025** (finished). Bachelor of Science, Engineering Science, Feb 2020 – Jul 2023.
-- Project: LLM-Driven Control for the Pioneer 3-AT Mobile Robot, Jul 2024 – May 2025.
-- YouTube demo is an iframe: `https://www.youtube.com/embed/9ZTfI8QgTjU` inside `.video-embed`.
-- ORCID: `https://orcid.org/0009-0003-2514-1643`.
+Phone number stays off the public page (it may still appear in the PDF). Do not invent jobs, dates, or skills. Do not mark the master’s as in progress — MPE ended Nov 2025.
 
-### Resume PDF vs the page
-
-`static/files/conanpodewitt.pdf` is a LinkedIn export and is **behind** the page:
-
-- PDF summary still says the master’s is in progress. It is not. MPE ended Nov 2025.
-- PDF still lists SCGH Full-stack Developer as Present and does not include Rocket Software.
-- PDF includes a mobile number. **Phone number stays off the public page.**
-
-Do not copy those PDF lines onto the site. If asked to refresh the PDF, update it to match `index.html` and keep the phone off the HTML.
+Contact email: `conanpodewitt@gmail.com`.
 
 ## Conventions
 
-- External links: `rel="noopener noreferrer"`. Current markup also uses `target="_blank"`; keep that consistent if you add links.
-- User-initiated navigations only, except the existing YouTube embed in Projects.
-- Resume download path: `static/files/conanpodewitt.pdf`.
-- Contact email: `conanpodewitt@gmail.com`.
+- External links: `rel="noopener noreferrer"` and `target="_blank"` to match the header buttons.
+- User-initiated navigations only. No YouTube iframe.
 - Do not restyle Sketchy by editing the 12k-line `bootstrap.css` unless the task is specifically “update Bootswatch”. Page layout and cream palette live in the `<style>` block in `index.html`.
+- Do not load Bootstrap, fonts, or Three.js from a CDN at runtime. Vendor into `static/`.
+
+## Runtime network
+
+Every asset the page auto-loads is same-origin: Bootstrap CSS, local woff2 fonts, face/favicon, `src/cube.js`, and vendored Three (`three.module.js` → `./three.core.js`, OrbitControls via the import map). No Google Fonts, no jsDelivr/unpkg, no YouTube iframe.
+
+The page currently has **no outbound links** in the chrome (contact buttons are parked). Resume PDF stays in `static/files/` for a later reader mode. Three.js still contains unused `fetch` / `ImageLoader` helpers; `src/cube.js` does not call them. URLs inside vendor comments and `xmlns='http://www.w3.org/2000/svg'` data-URIs are not network requests.
 
 ## Do not
 
 - Introduce Vite/npm as a required deploy path unless Pages is switched to a GitHub Action and `node` is available.
-- Load Bootstrap, fonts, or Three.js from a CDN.
-- Add a CRT / WebGL / CSS3D desktop unless the user explicitly asks to rebuild that.
-- Put a phone number on the public page.
+- Load Three.js or fonts from a CDN.
+- Rebuild the CRT / CSS3D desktop unless the user explicitly asks.
+- Put CV copy or a phone number on the public page.
 - Treat `pioneer.png` as live content (it is unused).
 - Invent jobs, dates, or skills.
-- Mark the master’s as in progress.

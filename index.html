@@ -16,11 +16,13 @@
       --accent:      #861657;
     }
 
-    /* ---------- Layout rules ---------- */
-    html,body{height:100%;margin:0;}
+    html,body{
+      height:100%;
+      margin:0;
+      overflow:hidden;
+    }
     body{
       min-height:100vh;
-      margin:0;
       background:var(--cream-page);
       color:var(--text-color);
       -webkit-font-smoothing:antialiased;
@@ -29,7 +31,6 @@
       flex-direction:column;
     }
 
-    /* Header (sticky) with centered inner column (.site-inner) */
     .sticky-header{
       position: sticky;
       top:0;
@@ -37,146 +38,103 @@
       width:100%;
       background:var(--cream-nav);
       backdrop-filter: blur(2px);
+      flex:0 0 auto;
     }
-    /* Center column on large screens */
     .site-inner{
       margin:0 auto;
-      /* 1/2 of the viewport width on large screens */
       width:50vw;
       max-width:980px;
       min-width:320px;
       padding:0 1rem;
     }
-    /* Mobile-friendly breakpoint: use 90% width */
     @media (max-width:1000px){
       .site-inner{ width:90vw; min-width:0; }
     }
 
-    /* Header content */
-    .header-top{ padding:1rem 0; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
-    .header-left { display:block; text-align:left; }
-    .site-subtitle { color:var(--muted-color); font-size:.92rem; margin-top:.15rem; }
-
-    /* Contact buttons */
-    .header-actions {
+    .header-top{ padding:0.4rem 0; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; }
+    .header-left {
       display:flex;
-      gap:.5rem;
-      margin-top:.6rem;
-      flex-wrap:wrap;
-      align-items:center;
+      flex-direction:column;
+      align-items:stretch;
+      width:fit-content;
+      max-width:100%;
+      min-width:0;
+    }
+    .header-left .h1 { font-size:1.85rem; line-height:1; margin:0; }
+    .site-subtitle {
+      color:var(--muted-color);
+      font-size:.85rem;
+      margin:0.15rem 0 0;
+      text-align:left;
     }
 
-    /* Main content uses the same center column */
-    main{ flex:1; padding:2rem 1rem; }
-    .section { margin-bottom:1.5rem; }
-    .section > * + * { margin-top:1rem; }
-    .muted { color:var(--muted-color); }
+    main{
+      flex:1;
+      min-height:0;
+      padding:0;
+      position:relative;
+    }
+    #viewport{
+      width:100%;
+      height:100%;
+      touch-action:none;
+    }
+    #viewport canvas{
+      display:block;
+      width:100%;
+      height:100%;
+    }
+    .viewport-fallback{
+      margin:0;
+      padding:2rem 1rem;
+      text-align:center;
+      color:var(--muted-color);
+    }
 
-    /* Face */
     img.face {
-      max-width:120px;
-      border-radius:8px;
+      max-width:56px;
+      border-radius:6px;
       display:block;
       transform-style: preserve-3d;
       backface-visibility: visible;
       animation: spinY 5s infinite linear;
     }
-    /* Section images */
-    img.section-img {
-      max-width:120px;
-      border-radius:4px;
-      display:block;
-    }
 
-    /* Responsive video embeds */
-    .video-embed {
-      position:relative;
-      width:100%;
-      padding-bottom:56.25%; /* 16:9 ratio */
-      background:#000;
-      border-radius:8px;
-      overflow:hidden;
-    }
-    .video-embed iframe {
-      position:absolute;
-      top:0;
-      left:0;
-      width:100%;
-      height:100%;
-      border:0;
-    }
-
-    /* Keyframes for 3D rotation */
     @keyframes spinY {
       0% { transform: perspective(600px) rotateY(0deg); }
       100% { transform: perspective(600px) rotateY(360deg); }
     }
 
-    /* Footer */
-    .site-footer{ width:100%; background:var(--cream-footer); border-top:1px solid rgba(0,0,0,0.03); padding:1rem 0; text-align:center; }
+    .site-footer{
+      width:100%;
+      background:var(--cream-footer);
+      border-top:1px solid rgba(0,0,0,0.03);
+      padding:0.3rem 0;
+      text-align:center;
+      flex:0 0 auto;
+      font-size:0.8rem;
+    }
 
-    /* Links */
     a { color:var(--accent); }
-
-    /* Reusable item sections */
-    .item-container {
-      margin-bottom:2rem;
-    }
-    .item-name {
-      font-size:1.1rem;
-      font-weight:600;
-      margin:0 0 0.5rem 0;
-    }
-    .item-meta {
-      font-size:0.85rem;
-      color:var(--muted-color);
-      margin-bottom:1rem;
-    }
-    .item-description {
-      font-size:0.95rem;
-      margin-bottom:0.5rem;
-    }
-    .sub-item {
-      margin-left:1.5rem;
-      margin-bottom:1.5rem;
-    }
-    .sub-item-title {
-      font-weight:600;
-      font-size:0.95rem;
-      margin:0 0 0.25rem 0;
-    }
-    .sub-item-meta {
-      font-size:0.85rem;
-      color:var(--muted-color);
-      margin-bottom:0.5rem;
-    }
-    .sub-item ul {
-      margin-top:0.5rem;
-      padding-left:1.5rem;
-    }
-    .sub-item li {
-      margin-bottom:0.35rem;
-      font-size:0.95rem;
-    }
   </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./static/vendor/three/three.module.js",
+        "three/addons/": "./static/vendor/three/addons/"
+      }
+    }
+  </script>
 </head>
 
 <body>
-  <!-- NAVBAR -->
   <header class="sticky-header" role="banner">
     <div class="site-inner">
       <div class="header-top">
         <div class="header-left">
           <h1 class="h1 mb-0"><strong>Conan (Po) Dewitt</strong></h1>
           <div class="site-subtitle">Software Engineer · Perth · Western Australia</div>
-          <div class="header-actions" aria-label="contact">
-            <a class="btn btn-secondary btn-sm" href="https://www.linkedin.com/in/conanpodewitt/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a class="btn btn-secondary btn-sm" href="https://github.com/conanpodewitt" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a class="btn btn-secondary btn-sm" href="mailto:conanpodewitt@gmail.com">Email</a>
-            <a class="btn btn-secondary btn-sm" href="static/files/conanpodewitt.pdf" download>Resume</a>
-          </div>
         </div>
-        <!-- optional face on larger screens; will sit to the right in the header-inner area -->
         <div class="d-none d-md-block text-end">
           <img src="static/images/face.png" alt="Conan Dewitt" class="face" onerror="this.style.display='none'">
         </div>
@@ -184,154 +142,16 @@
     </div>
   </header>
 
-  <!-- MAIN content -->
   <main>
-    <div class="site-inner">
-
-      <!-- About -->
-      <section id="about" class="section">
-        <h2 class="mb-2"><strong>About</strong></h2>
-
-        <div class="item-container">
-          <p class="item-description">
-            I'm a software engineer who enjoys working on complex technical challenges across medical technology systems, mobile robotics, and high-performance applications.
-            I focus on writing clean code, collaborating effectively with teams, and delivering results.
-          </p>
-        </div>
-
-        <!-- Skills -->
-        <div class="mb-1">
-          <strong>Top skills:</strong>
-          <span class="btn btn-outline-secondary btn-sm me-1 mb-1">ROS2 Development</span>
-          <span class="btn btn-outline-secondary btn-sm me-1 mb-1">High-Performance Computing</span>
-          <span class="btn btn-outline-secondary btn-sm me-1 mb-1">Machine Learning</span>
-          <span class="btn btn-outline-secondary btn-sm me-1 mb-1">Autonomous Robot Control</span>
-          <span class="btn btn-outline-secondary btn-sm me-1 mb-1">Natural Language Processing</span>
-          <span class="btn btn-outline-secondary btn-sm me-1 mb-1">Parallel Programming</span>
-          <span class="btn btn-outline-secondary btn-sm me-1 mb-1">Distributed Memory Programming</span>
-        </div>
-      </section>
-
-      <!-- Experience -->
-      <section id="experience" class="section">
-        <h2 class="mb-2"><strong>Experience</strong></h2>
-
-        <!-- Rocket Software -->
-        <div class="item-container">
-          <div class="item-name">Rocket Software</div>
-          <div class="item-meta">Contract · Perth, Western Australia · On-site</div>
-          
-          <div class="sub-item">
-            <div class="sub-item-title">Software Engineering Intern - NextGen</div>
-            <div class="sub-item-meta">Feb 2026 - Present · 2 mos</div>
-          </div>
-        </div>
-
-        <!-- Sir Charles Gairdner Hospital -->
-        <div class="item-container">
-          <div class="item-name">Sir Charles Gairdner Hospital</div>
-          <div class="item-meta">2 yrs 1 mo · Contract · Nedlands, Western Australia · On-site</div>
-          
-          <div class="sub-item">
-            <div class="sub-item-title">Full-stack Developer</div>
-            <div class="sub-item-meta">Apr 2024 - Jan 2026 · 1 yr 10 mos</div>
-            <ul>
-              <li>I contributed to the successful launch of eMED2.</li>
-              <li>Involved in overhauling and refactoring legacy code in the codebase, addressing security concerns that needed attention.</li>
-              <li>Made extensive updates to eMED's external loan applet, improving its functionality and reliability.</li>
-              <li>My work includes both maintaining existing systems and implementing new features as the platform continues to evolve.</li>
-              <li>Implemented and initialised a Vaultwarden password server that is utilised by the Medical Technology and Physics team and authored a step-by-step README with all commands and verification steps to enable reproducible, secure deployments.</li>
-            </ul>
-          </div>
-
-          <div class="sub-item">
-            <div class="sub-item-title">Software Engineering Work Experience Student</div>
-            <div class="sub-item-meta">Jan 2024 - Mar 2024 · 3 mos</div>
-            <ul>
-              <li>I worked with the team on front-end components for the new NMHS eMED system, which is an internal web platform for managing medical equipment and staff.</li>
-              <li>Reviewed and tested code from other team members through Git pull requests and handled merging approved branches into the main development branch.</li>
-              <li>Contributed to smaller Med Tech projects, including research and development work on an in-house CPR Training Device.</li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- City of Bayswater -->
-        <div class="item-container">
-          <div class="item-name">City of Bayswater</div>
-          <div class="item-meta">4 yrs 4 mos · Contract · Embleton, Western Australia · On-site</div>
-          
-          <div class="sub-item">
-            <div class="sub-item-title">Shift Supervisor</div>
-            <div class="sub-item-meta">Apr 2024 - Dec 2024 · 9 mos</div>
-            <ul>
-              <li>I oversaw operations and coordinated instructor schedules in scenarios where flexibility and improvisation were required.</li>
-            </ul>
-          </div>
-
-          <div class="sub-item">
-            <div class="sub-item-title">Swim Instructor</div>
-            <div class="sub-item-meta">Sep 2020 - Apr 2024 · 3 yrs 8 mos</div>
-            <ul>
-              <li>I taught water safety and survival skills to students of various ages, along with squad swimming exercises.</li>
-            </ul>
-          </div>
-
-        </div>
-
-      </section>
-      
-      <!-- Education -->
-      <section id="education" class="section">
-        <h2 class="mb-2"><strong>Education</strong></h2>
-
-        <div class="item-container">
-          <div class="item-name">The University of Western Australia</div>
-          
-          <div class="sub-item">
-            <div class="sub-item-title">Master of Professional Engineering (Software Engineering)</div>
-            <div class="sub-item-meta">Jul 2023 - Nov 2025</div>
-            <p class="item-description mb-0">Relevant coursework: Cloud Computing, Digital System Design, Machine Learning, NLP, Project Management.</p>
-          </div>
-
-          <div class="sub-item">
-            <div class="sub-item-title">Bachelor of Science, Engineering Science</div>
-            <div class="sub-item-meta">Feb 2020 - Jul 2023</div>
-            <p class="item-description mb-0">Relevant coursework: Web Dev, Computer Networks, Data Structures, Embedded Systems, OOP.</p>
-          </div>
-
-        </div>
-
-      </section>
-
-      <!-- Projects -->
-      <section id="projects" class="section">
-        <h2 class="mb-2"><strong>Projects</strong></h2>
-
-        <div class="item-container">
-          <div class="item-name">LLM-Driven Control for the Pioneer 3-AT Mobile Robot</div>
-          <div class="item-meta">Jul 2024 - May 2025 · The University of Western Australia</div>
-          <p class="item-description">Built a modular, containerised ROS2 architecture integrating video captioning, prompt management and command execution for LLM-based robot control.</p>
-        </div>
-
-        <div class="item-container video-embed">
-          <iframe src="https://www.youtube.com/embed/9ZTfI8QgTjU" title="Pioneer 3-AT demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" loading="lazy"></iframe>
-        </div>
-
-        <div class="item-container">
-          <p class="item-description mb-0">More of my projects can be found over at my GitHub: <a href="https://github.com/conanpodewitt" target="_blank" rel="noopener noreferrer">github.com</a></p>
-          <p class="item-description mb-0">My research contributions can be viewed over at ORCID: <a href="https://orcid.org/0009-0003-2514-1643" target="_blank" rel="noopener noreferrer">orcid.org</a></p>
-        </div>
-
-      </section>
-
-    </div> <!-- .site-inner -->
+    <div id="viewport" role="img" aria-label="Interactive 3D cube. Drag to rotate, scroll to zoom."></div>
   </main>
 
-  <!-- Footer -->
   <footer class="site-footer" role="contentinfo">
     <div class="site-inner">
       &copy; 2026 Conan (Po) Dewitt. All rights reserved.
     </div>
   </footer>
+
+  <script type="module" src="src/cube.js"></script>
 </body>
 </html>
