@@ -28,7 +28,8 @@ Preview from the repo root: `python3 -m http.server 8000`. ES modules will not r
 
 ```
 index.html                                      page shell (header, #viewport, footer, import map)
-src/cube.js                                     Three.js scene (orbit cube)
+src/cube.js                                     cube quads (hull, pocket, boss)
+src/sketchSolid.js                              quad authoring: cream face + unique crease ink
 static/vendor/three/three.module.js             Three.js r185.1 WebGL build (MIT; imports ./three.core.js)
 static/vendor/three/three.core.js               Three.js r185.1 core
 static/vendor/three/addons/controls/OrbitControls.js
@@ -69,10 +70,12 @@ Theme overlay (in `index.html` `:root`):
 
 Headings use Sketchy’s **Cabin Sketch**; body uses **Neucha**. Both are self-hosted via `@font-face` in `bootstrap.css`.
 
-## Cube scene (`src/cube.js`)
+## Cube scene
 
-- Faces are flat cream fills (`MeshBasicMaterial`, six slight palette tints around `#FEFAE0` / `#FAEDCD`) so lighting cannot turn them taupe. Slightly inset (`0.99`) so ink sits outside.
-- Edges are twelve **seeded wobble tubes** (`CatmullRomCurve3` + `TubeGeometry`, Sketchy ink `#333`) plus small ink spheres at the eight corners. Stroke is a **world** radius (`STROKE_WORLD` `0.0055`); tubes are rebuilt as `radius = STROKE_WORLD / scale` whenever `frameCube` changes scale, so enlarging the cube does not fatten the pen. Not `EdgesGeometry`. Wobble is small (about 60% of the first sketch pass, 0 at corners) and fixed so the drawing does not crawl while orbiting. No extra vendor files. No scene lights — fill is the palette, silhouette is the ink.
+**Rule:** every real crease is a quad edge; every inked quad edge gets a sketch stroke. Do not harvest `PlaneGeometry` tessellation edges. Coplanar bezel strips are fill-only (`ink: false`); pocket/boss walls and hull sides use `ink: true`. Shared edges are stored once.
+
+- `src/sketchSolid.js` — `addQuad(a,b,c,d, mat, ink)`, unique creases/verts, cream `BufferGeometry` (two triangles, `DoubleSide`, polygon offset), `buildInk(group, scale)` with wobble tubes (`STROKE_WORLD` `0.0055` / scale) and joint spheres.
+- `src/cube.js` — only `addQuad` calls. Hull is `±0.5`. Front panel 80% area, bottom gap ×3, **recessed** `inset/2`. Back **same XY**, **extruded** `inset×3`. Pocket/boss cream is slightly darker. No extra vendor. No scene lights.
 - Accent `#861657` is for links, not the cube fill.
 - Cube group scale is **1.4** on landscape (`aspect >= 1`) and **1.08** on a tall/narrow well so it fills the screen without clipping. `minDistance` tracks scale (`1.1 × scale`). `OrbitControls`: drag/touch orbit, wheel/pinch zoom, **no pan**, no auto-rotate, damping on.
 - `ResizeObserver` on `#viewport`; pixel ratio capped at 2.
