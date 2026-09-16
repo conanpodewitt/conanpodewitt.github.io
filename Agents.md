@@ -75,7 +75,7 @@ Headings use Sketchy’s **Cabin Sketch**; body uses **Neucha**. Both are self-h
 **Rule:** every real crease is a quad edge; every inked quad edge gets a sketch stroke. Do not harvest `PlaneGeometry` tessellation edges. Coplanar bezel strips are fill-only (`ink: false`); pocket/boss walls and hull sides use `ink: true`. Shared edges are stored once.
 
 - `src/sketchSolid.js` — `addQuad(a,b,c,d, mat, ink)`, unique creases/verts, cream `BufferGeometry` (two triangles, `DoubleSide`, polygon offset), `buildInk(group, scale)` with wobble tubes (`STROKE_WORLD` `0.0055` / scale) and joint spheres.
-- `src/cube.js` — only `addQuad` calls. Hull is `±0.5`. Front panel 80% area, bottom gap ×3, **recessed** `inset/2`. Back **same XY**, **extruded** `inset×3`. Pocket/boss cream is slightly darker. No extra vendor. No scene lights.
+- `src/cube.js` — only `addQuad` calls. Hull is `±0.5`. Front panel 80% area, bottom gap ×3. **Lips on the cube faces stay that size.** Pocket **recesses** `inset/2` and boss **extrudes** `inset×3`, both with **45° walls** (inner/outer faces shrink by that depth on all four sides). Pocket/boss cream is slightly darker. No extra vendor. No scene lights.
 - Accent `#861657` is for links, not the cube fill.
 - Cube group scale is **1.4** on landscape (`aspect >= 1`) and **1.08** on a tall/narrow well so it fills the screen without clipping. `minDistance` tracks scale (`1.1 × scale`). `OrbitControls`: drag/touch orbit, wheel/pinch zoom, **no pan**, no auto-rotate, damping on.
 - `ResizeObserver` on `#viewport`; pixel ratio capped at 2.

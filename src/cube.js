@@ -42,26 +42,43 @@ function V(x, y, z) {
   return new Vector3(x, y, z);
 }
 
+function insetRect(x0, x1, y0, y1, amount) {
+  return {
+    x0: x0 + amount,
+    x1: x1 - amount,
+    y0: y0 + amount,
+    y1: y1 - amount,
+  };
+}
+
 function panelMetrics() {
   const H = CUBE_HALF;
   const inset = H * (1 - Math.sqrt(PANEL_AREA));
+  const recess = inset / 2;
+  const extrude = inset * BOTTOM_GAP;
+  const x0 = -H + inset;
+  const x1 = H - inset;
+  const y0 = -H + inset * BOTTOM_GAP;
+  const y1 = H - inset;
   return {
     inset,
-    x0: -H + inset,
-    x1: H - inset,
-    y0: -H + inset * BOTTOM_GAP,
-    y1: H - inset,
+    x0,
+    x1,
+    y0,
+    y1,
     zFront: H,
     zRear: -H,
-    zPocket: H - inset / 2,
-    zBoss: -H - inset * BOTTOM_GAP,
+    zPocket: H - recess,
+    zBoss: -H - extrude,
+    pocket: insetRect(x0, x1, y0, y1, recess),
+    boss: insetRect(x0, x1, y0, y1, extrude),
   };
 }
 
 function buildModel(solid) {
   const H = CUBE_HALF;
   const m = panelMetrics();
-  const { x0, x1, y0, y1, zFront, zRear, zPocket, zBoss } = m;
+  const { x0, x1, y0, y1, zFront, zRear, zPocket, zBoss, pocket: p, boss: b } = m;
 
   solid.addQuad(V(H, -H, -H), V(H, -H, H), V(H, H, H), V(H, H, -H), MAT_PX, true);
   solid.addQuad(V(-H, -H, H), V(-H, -H, -H), V(-H, H, -H), V(-H, H, H), MAT_NX, true);
@@ -77,17 +94,17 @@ function buildModel(solid) {
   bezel(zFront, MAT_PZ);
   bezel(zRear, MAT_PZ);
 
-  solid.addQuad(V(x0, y1, zFront), V(x1, y1, zFront), V(x1, y1, zPocket), V(x0, y1, zPocket), MAT_POCKET, true);
-  solid.addQuad(V(x1, y0, zFront), V(x0, y0, zFront), V(x0, y0, zPocket), V(x1, y0, zPocket), MAT_POCKET, true);
-  solid.addQuad(V(x0, y0, zFront), V(x0, y1, zFront), V(x0, y1, zPocket), V(x0, y0, zPocket), MAT_POCKET, true);
-  solid.addQuad(V(x1, y1, zFront), V(x1, y0, zFront), V(x1, y0, zPocket), V(x1, y1, zPocket), MAT_POCKET, true);
-  solid.addQuad(V(x0, y0, zPocket), V(x1, y0, zPocket), V(x1, y1, zPocket), V(x0, y1, zPocket), MAT_POCKET, false);
+  solid.addQuad(V(x0, y1, zFront), V(x1, y1, zFront), V(p.x1, p.y1, zPocket), V(p.x0, p.y1, zPocket), MAT_POCKET, true);
+  solid.addQuad(V(x1, y0, zFront), V(x0, y0, zFront), V(p.x0, p.y0, zPocket), V(p.x1, p.y0, zPocket), MAT_POCKET, true);
+  solid.addQuad(V(x0, y0, zFront), V(x0, y1, zFront), V(p.x0, p.y1, zPocket), V(p.x0, p.y0, zPocket), MAT_POCKET, true);
+  solid.addQuad(V(x1, y1, zFront), V(x1, y0, zFront), V(p.x1, p.y0, zPocket), V(p.x1, p.y1, zPocket), MAT_POCKET, true);
+  solid.addQuad(V(p.x0, p.y0, zPocket), V(p.x1, p.y0, zPocket), V(p.x1, p.y1, zPocket), V(p.x0, p.y1, zPocket), MAT_POCKET, false);
 
-  solid.addQuad(V(x0, y1, zRear), V(x0, y1, zBoss), V(x1, y1, zBoss), V(x1, y1, zRear), MAT_POCKET, true);
-  solid.addQuad(V(x0, y0, zBoss), V(x0, y0, zRear), V(x1, y0, zRear), V(x1, y0, zBoss), MAT_POCKET, true);
-  solid.addQuad(V(x0, y0, zRear), V(x0, y0, zBoss), V(x0, y1, zBoss), V(x0, y1, zRear), MAT_POCKET, true);
-  solid.addQuad(V(x1, y0, zBoss), V(x1, y0, zRear), V(x1, y1, zRear), V(x1, y1, zBoss), MAT_POCKET, true);
-  solid.addQuad(V(x0, y0, zBoss), V(x1, y0, zBoss), V(x1, y1, zBoss), V(x0, y1, zBoss), MAT_POCKET, false);
+  solid.addQuad(V(x0, y1, zRear), V(x1, y1, zRear), V(b.x1, b.y1, zBoss), V(b.x0, b.y1, zBoss), MAT_POCKET, true);
+  solid.addQuad(V(x1, y0, zRear), V(x0, y0, zRear), V(b.x0, b.y0, zBoss), V(b.x1, b.y0, zBoss), MAT_POCKET, true);
+  solid.addQuad(V(x0, y0, zRear), V(x0, y1, zRear), V(b.x0, b.y1, zBoss), V(b.x0, b.y0, zBoss), MAT_POCKET, true);
+  solid.addQuad(V(x1, y1, zRear), V(x1, y0, zRear), V(b.x1, b.y0, zBoss), V(b.x1, b.y1, zBoss), MAT_POCKET, true);
+  solid.addQuad(V(b.x0, b.y0, zBoss), V(b.x1, b.y0, zBoss), V(b.x1, b.y1, zBoss), V(b.x0, b.y1, zBoss), MAT_POCKET, false);
 }
 
 function startScene() {
