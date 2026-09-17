@@ -75,10 +75,10 @@ function quadGeometry(a, b, c, d) {
   return geometry;
 }
 
-export function creamMaterial(color) {
+export function creamMaterial(color, side = DoubleSide) {
   return new MeshBasicMaterial({
     color,
-    side: DoubleSide,
+    side,
     polygonOffset: true,
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
@@ -104,13 +104,15 @@ export function createSketchSolid() {
   }
 
   function addQuad(a, b, c, d, material, ink) {
-    group.add(new Mesh(quadGeometry(a, b, c, d), material));
+    const mesh = new Mesh(quadGeometry(a, b, c, d), material);
+    group.add(mesh);
     if (ink) {
       crease(a, b);
       crease(b, c);
       crease(c, d);
       crease(d, a);
     }
+    return mesh;
   }
 
   function buildInk(ink, scale) {

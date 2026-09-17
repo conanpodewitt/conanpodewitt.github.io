@@ -1,4 +1,14 @@
-import { Group, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from "three";
+import {
+  FrontSide,
+  Group,
+  MathUtils,
+  PerspectiveCamera,
+  Raycaster,
+  Scene,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { creamMaterial, createSketchSolid } from "./sketchSolid.js";
 
@@ -6,12 +16,9 @@ const CUBE_HALF = 0.5;
 const PANEL_AREA = 0.8;
 const BOTTOM_GAP = 3;
 
-const MAT_PX = creamMaterial(0xfaedcd);
-const MAT_NX = creamMaterial(0xf3e4b8);
-const MAT_PY = creamMaterial(0xfefae0);
-const MAT_NY = creamMaterial(0xf0e2c4);
-const MAT_PZ = creamMaterial(0xfaedcd);
+const MAT_CREAM = creamMaterial(0xfaedcd);
 const MAT_POCKET = creamMaterial(0xf0e2c4);
+const MAT_WELL = creamMaterial(0x6b5a4a, FrontSide);
 
 const viewport = document.getElementById("viewport");
 
@@ -80,10 +87,10 @@ function buildModel(solid) {
   const m = panelMetrics();
   const { x0, x1, y0, y1, zFront, zRear, zPocket, zBoss, pocket: p, boss: b } = m;
 
-  solid.addQuad(V(H, -H, -H), V(H, -H, H), V(H, H, H), V(H, H, -H), MAT_PX, true);
-  solid.addQuad(V(-H, -H, H), V(-H, -H, -H), V(-H, H, -H), V(-H, H, H), MAT_NX, true);
-  solid.addQuad(V(-H, H, -H), V(H, H, -H), V(H, H, H), V(-H, H, H), MAT_PY, true);
-  solid.addQuad(V(-H, -H, H), V(H, -H, H), V(H, -H, -H), V(-H, -H, -H), MAT_NY, true);
+  solid.addQuad(V(H, -H, -H), V(H, -H, H), V(H, H, H), V(H, H, -H), MAT_CREAM, true);
+  solid.addQuad(V(-H, -H, H), V(-H, -H, -H), V(-H, H, -H), V(-H, H, H), MAT_CREAM, true);
+  solid.addQuad(V(-H, H, -H), V(H, H, -H), V(H, H, H), V(-H, H, H), MAT_CREAM, true);
+  solid.addQuad(V(-H, -H, H), V(H, -H, H), V(H, -H, -H), V(-H, -H, -H), MAT_CREAM, true);
 
   const bezel = (z, mat) => {
     solid.addQuad(V(-H, y1, z), V(H, y1, z), V(H, H, z), V(-H, H, z), mat, false);
@@ -91,14 +98,22 @@ function buildModel(solid) {
     solid.addQuad(V(-H, y0, z), V(x0, y0, z), V(x0, y1, z), V(-H, y1, z), mat, false);
     solid.addQuad(V(x1, y0, z), V(H, y0, z), V(H, y1, z), V(x1, y1, z), mat, false);
   };
-  bezel(zFront, MAT_PZ);
-  bezel(zRear, MAT_PZ);
+  bezel(zFront, MAT_CREAM);
+  bezel(zRear, MAT_CREAM);
 
-  solid.addQuad(V(x0, y1, zFront), V(x1, y1, zFront), V(p.x1, p.y1, zPocket), V(p.x0, p.y1, zPocket), MAT_POCKET, true);
-  solid.addQuad(V(x1, y0, zFront), V(x0, y0, zFront), V(p.x0, p.y0, zPocket), V(p.x1, p.y0, zPocket), MAT_POCKET, true);
-  solid.addQuad(V(x0, y0, zFront), V(x0, y1, zFront), V(p.x0, p.y1, zPocket), V(p.x0, p.y0, zPocket), MAT_POCKET, true);
-  solid.addQuad(V(x1, y1, zFront), V(x1, y0, zFront), V(p.x1, p.y0, zPocket), V(p.x1, p.y1, zPocket), MAT_POCKET, true);
-  solid.addQuad(V(p.x0, p.y0, zPocket), V(p.x1, p.y0, zPocket), V(p.x1, p.y1, zPocket), V(p.x0, p.y1, zPocket), MAT_POCKET, false);
+  solid.addQuad(V(x0, y1, zFront), V(x1, y1, zFront), V(p.x1, p.y1, zPocket), V(p.x0, p.y1, zPocket), MAT_CREAM, true);
+  solid.addQuad(V(x1, y0, zFront), V(x0, y0, zFront), V(p.x0, p.y0, zPocket), V(p.x1, p.y0, zPocket), MAT_CREAM, true);
+  solid.addQuad(V(x0, y0, zFront), V(x0, y1, zFront), V(p.x0, p.y1, zPocket), V(p.x0, p.y0, zPocket), MAT_CREAM, true);
+  solid.addQuad(V(x1, y1, zFront), V(x1, y0, zFront), V(p.x1, p.y0, zPocket), V(p.x1, p.y1, zPocket), MAT_CREAM, true);
+  const well = solid.addQuad(
+    V(p.x0, p.y0, zPocket),
+    V(p.x1, p.y0, zPocket),
+    V(p.x1, p.y1, zPocket),
+    V(p.x0, p.y1, zPocket),
+    MAT_WELL,
+    false,
+  );
+  well.userData.role = "well";
 
   solid.addQuad(V(x0, y1, zRear), V(x1, y1, zRear), V(b.x1, b.y1, zBoss), V(b.x0, b.y1, zBoss), MAT_POCKET, true);
   solid.addQuad(V(x1, y0, zRear), V(x0, y0, zRear), V(b.x0, b.y0, zBoss), V(b.x1, b.y0, zBoss), MAT_POCKET, true);
@@ -142,7 +157,15 @@ function startScene() {
   controls.target.set(0, 0, 0);
   controls.update();
 
+  const raycaster = new Raycaster();
+  const pointer = new Vector2();
+  const wellCenter = new Vector3();
+  const wellNormal = new Vector3();
   let lastScale = 0;
+  let faceMode = false;
+  let cameraAnim = null;
+  let savedView = null;
+  let pointerDown = null;
 
   function frameCube(aspect) {
     const scale = aspect >= 1 ? 1.4 : 1.08;
@@ -154,6 +177,127 @@ function startScene() {
     }
   }
 
+  function wellFrame(outPos, outTarget) {
+    const m = panelMetrics();
+    const p = m.pocket;
+    wellCenter.set((p.x0 + p.x1) / 2, 0, m.zPocket);
+    wellCenter.applyMatrix4(group.matrixWorld);
+    wellNormal.set(0, 0, 1).transformDirection(group.matrixWorld);
+    const width = (p.x1 - p.x0) * group.scale.x;
+    const height = (p.y1 - p.y0) * group.scale.y;
+    const margin = 1.12;
+    const halfFov = MathUtils.degToRad(camera.fov) / 2;
+    const distH = (height * margin) / 2 / Math.tan(halfFov);
+    const distW = (width * margin) / 2 / (Math.tan(halfFov) * camera.aspect);
+    outTarget.copy(wellCenter);
+    outPos.copy(wellCenter).addScaledVector(wellNormal, Math.max(distH, distW) * 1.25);
+  }
+
+  function tweenCamera(toPos, toTarget, onDone) {
+    cameraAnim = {
+      fromPos: camera.position.clone(),
+      fromTarget: controls.target.clone(),
+      toPos: toPos.clone(),
+      toTarget: toTarget.clone(),
+      t0: performance.now(),
+      dur: 520,
+      onDone,
+    };
+  }
+
+  function applyCamera(pos, target) {
+    camera.position.copy(pos);
+    camera.up.set(0, 1, 0);
+    controls.target.copy(target);
+    camera.lookAt(target);
+    controls.update();
+  }
+
+  function enterFace() {
+    if (faceMode || cameraAnim) return;
+    savedView = {
+      pos: camera.position.clone(),
+      target: controls.target.clone(),
+    };
+    const toPos = new Vector3();
+    const toTarget = new Vector3();
+    group.updateMatrixWorld(true);
+    wellFrame(toPos, toTarget);
+    controls.enabled = false;
+    faceMode = true;
+    viewport.style.cursor = "default";
+    tweenCamera(toPos, toTarget, null);
+  }
+
+  function exitFace() {
+    if (!faceMode || cameraAnim || !savedView) return;
+    const restore = savedView;
+    savedView = null;
+    tweenCamera(restore.pos, restore.target, () => {
+      faceMode = false;
+      controls.enabled = true;
+      viewport.style.cursor = "grab";
+    });
+  }
+
+  function pick(event) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    return raycaster.intersectObjects(group.children, true);
+  }
+
+  const viewDir = new Vector3();
+  const hitNormal = new Vector3();
+
+  function isWellHit(hit) {
+    if (hit.object.userData.role !== "well" || !hit.face) return false;
+    camera.getWorldDirection(viewDir);
+    hitNormal.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
+    return hitNormal.dot(viewDir) < 0;
+  }
+
+  function onPointerDown(event) {
+    if (event.button !== 0) return;
+    pointerDown = { x: event.clientX, y: event.clientY };
+  }
+
+  function onPointerUp(event) {
+    if (!pointerDown || event.button !== 0) return;
+    const dx = event.clientX - pointerDown.x;
+    const dy = event.clientY - pointerDown.y;
+    pointerDown = null;
+    if (dx * dx + dy * dy > 36 || cameraAnim) return;
+    const hits = pick(event);
+    if (faceMode) {
+      if (hits.length === 0) exitFace();
+      return;
+    }
+    if (hits.some((h) => isWellHit(h))) enterFace();
+  }
+
+  function onPointerMove(event) {
+    if (faceMode || cameraAnim) return;
+    const hits = pick(event);
+    viewport.style.cursor = hits.some((h) => isWellHit(h)) ? "pointer" : "grab";
+  }
+
+  function onWheel(event) {
+    if (!faceMode || cameraAnim) return;
+    event.preventDefault();
+    const offset = new Vector3().subVectors(camera.position, controls.target);
+    const next = Math.min(6, Math.max(0.35, offset.length() * (event.deltaY > 0 ? 1.08 : 0.92)));
+    offset.setLength(next);
+    camera.position.copy(controls.target).add(offset);
+  }
+
+  viewport.style.cursor = "grab";
+  viewport.addEventListener("pointerdown", onPointerDown);
+  viewport.addEventListener("pointerup", onPointerUp);
+  viewport.addEventListener("pointermove", onPointerMove);
+  viewport.addEventListener("wheel", onWheel, { passive: false });
+
   function resize() {
     const width = viewport.clientWidth;
     const height = viewport.clientHeight;
@@ -161,6 +305,13 @@ function startScene() {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     frameCube(camera.aspect);
+    if (faceMode && !cameraAnim) {
+      const pos = new Vector3();
+      const target = new Vector3();
+      group.updateMatrixWorld(true);
+      wellFrame(pos, target);
+      applyCamera(pos, target);
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
   }
@@ -171,14 +322,28 @@ function startScene() {
 
   let frame = 0;
 
-  function tick() {
+  function tick(now) {
     frame = requestAnimationFrame(tick);
-    controls.update();
+    if (cameraAnim) {
+      const t = Math.min(1, (now - cameraAnim.t0) / cameraAnim.dur);
+      const k = t * t * (3 - 2 * t);
+      camera.position.lerpVectors(cameraAnim.fromPos, cameraAnim.toPos, k);
+      controls.target.lerpVectors(cameraAnim.fromTarget, cameraAnim.toTarget, k);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(controls.target);
+      if (t >= 1) {
+        const done = cameraAnim.onDone;
+        cameraAnim = null;
+        if (done) done();
+      }
+    } else if (!faceMode) {
+      controls.update();
+    }
     renderer.render(scene, camera);
   }
 
   function play() {
-    if (!frame) tick();
+    if (!frame) tick(performance.now());
   }
 
   function pause() {
