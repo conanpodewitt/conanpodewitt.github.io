@@ -9,7 +9,6 @@ const tasks = document.querySelector("#tasks");
 const files = document.querySelector(".files");
 const about = content.firstElementChild;
 const clock = document.querySelector("#clock");
-const labels = Object.fromEntries([...files.children].map(button => [button.dataset.file, button.textContent.trim()]));
 const openFiles = new Map();
 let active = null;
 let drag = null;
@@ -93,6 +92,11 @@ function projectsFile() {
     if (project.meta) entry.append(element("p", project.meta, "meta"));
     entry.append(element("p", project.description));
     if (project.model) entry.append(illustration(project.model));
+    if (project.model === "pioneer") {
+      const play = element("button", "Drive the Pioneer", "drive-launch");
+      play.dataset.playDrive = "";
+      entry.append(play);
+    }
     if (project.url) {
       const link = element("a", "View source on GitHub");
       link.href = project.url;
@@ -147,14 +151,17 @@ function placeWindow(position) {
 function show(id, focus = true) {
   if (active) openFiles.get(active).scroll = content.scrollTop;
   if (!openFiles.has(id)) {
-    const task = element("button", labels[id]);
+    const launcher = files.querySelector('[data-file="' + id + '"]');
+    const task = document.createElement("button");
+    task.title = launcher.textContent.trim();
+    task.append(launcher.querySelector("img").cloneNode(), element("span", task.title));
     task.addEventListener("click", () => active === id ? hide(false) : show(id));
     tasks.append(task);
     openFiles.set(id, { page: pages[id](), task, scroll: 0, position: null });
   }
   active = id;
   const file = openFiles.get(id);
-  title.textContent = labels[id];
+  title.textContent = file.task.title;
   content.replaceChildren(file.page);
   pane.hidden = false;
   content.scrollTop = file.scroll;
@@ -184,6 +191,12 @@ files.addEventListener("click", (event) => {
   const file = event.target.closest("[data-file]");
   if (file) show(file.dataset.file);
 });
+document.querySelector("#show-desktop").addEventListener("click", event => {
+  hide(false);
+  const button = event.currentTarget;
+  button.focus();
+  button.animate([{ backgroundColor:"#cbc6b6" }, { backgroundColor:"var(--silver)" }], 180);
+});
 document.querySelector("#minimise").addEventListener("click", () => hide(false));
 document.querySelector("#close").addEventListener("click", () => hide(true));
 pane.addEventListener("keydown", (event) => {
@@ -196,7 +209,7 @@ bar.addEventListener("pointerdown", (event) => {
   bar.setPointerCapture(event.pointerId);
 });
 bar.addEventListener("pointermove", (event) => {
-  if (!drag || !bar.hasPointerCapture(event.pointerId)) return;
+  if (!active || !drag || !bar.hasPointerCapture(event.pointerId)) return;
   placeWindow({ x: event.clientX - drag.x, y: event.clientY - drag.y });
   openFiles.get(active).position = { x: pane.offsetLeft, y: pane.offsetTop };
 });
@@ -236,4 +249,32 @@ import("./illustrations.js?v=8").catch(() => {
       this.textContent = "The illustration could not load. Reload the page to try again.";
     }
   });
+});
+
+const driveGame = document.querySelector("#drive-game");
+let stopDrive;
+let driveSession = 0;
+for (const launch of document.querySelectorAll("[data-play-drive]")) launch.hidden = false;
+workspace.addEventListener("click", async event => {
+  if (!event.target.closest("[data-play-drive]")) return;
+  const session = ++driveSession;
+  const status = driveGame.querySelector("[role=status]");
+  status.textContent = "Opening lab…";
+  const controls = driveGame.querySelector(".drive-controls");
+  controls.inert = true;
+  driveGame.showModal();
+  try {
+    const { startDrive } = await import("./drive.js");
+    if (driveGame.open && session === driveSession) {
+      stopDrive = startDrive(driveGame);
+      controls.inert = false;
+    }
+  } catch {
+    status.textContent = "The lab could not open. Close it and try again in a WebGL-enabled browser.";
+  }
+});
+driveGame.addEventListener("close", () => {
+  driveSession++;
+  stopDrive?.();
+  stopDrive = null;
 });

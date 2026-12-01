@@ -62,13 +62,17 @@ export function pioneer() {
   box(group,"steel",.768,.045,.1,.023,.085,.17);
   box(group,"rubber",.782,.045,.1,.012,.043,.105);
   const scanner=new Group();
+  scanner.name="Lidar scanner";
   scanner.position.set(-.4,.43,0);
   group.add(scanner);
   part(scanner,new CylinderGeometry(.145,.16,.16,12),"alloy",0,.08,0);
   box(scanner,"glass",0,.2,0,.23,.1,.19);
-  return {group, animate(t) {
-    wheels.forEach(wheel=>{wheel.rotation.z=t*1.8;});
-    scanner.rotation.y=t*1.4;
+  function animateDrive(seconds,wheelAngle) {
+    wheels.forEach(wheel=>{wheel.rotation.z=wheelAngle;});
+    scanner.rotation.y=seconds*1.4;
+  }
+  return {group, animateDrive, animate(t) {
+    animateDrive(t,t*1.8);
     group.rotation.y=.2*Math.sin(t*.7);
   }};
 }

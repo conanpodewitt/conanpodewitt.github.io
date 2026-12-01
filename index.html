@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#24325b">
-  <title>Conan’s desk · Conan Po Dewitt</title>
+  <title>Conan (Po) Dewitt</title>
   <meta name="description" content="The personal desktop of Conan Po Dewitt, a software engineer in Perth, Western Australia.">
-  <link rel="icon" href="static/images/favicon.ico">
-  <link rel="stylesheet" href="static/css/desktop.css?v=6">
+  <link rel="icon" href="static/images/favicon.ico?v=2">
+  <link rel="stylesheet" href="static/css/desktop.css?v=16">
   <script type="importmap">{"imports":{"three":"./static/vendor/three/three.module.js","three/addons/":"./static/vendor/three/addons/"}}</script>
 </head>
 <body>
   <main class="screen">
       <header class="system-bar">
-        <h1><img src="static/images/face.png" alt=""> Conan’s desk</h1>
+        <h1>Conan (Po) Dewitt</h1>
         <time id="clock" aria-label="Local time in Perth">Perth</time>
       </header>
       <section class="workspace" id="workspace" aria-label="Desktop files">
@@ -23,6 +23,7 @@
           <button data-file="projects"><img src="static/images/desk-icons/projects.png" alt="" width="44" height="44">Project lab</button>
           <button data-file="study"><img src="static/images/desk-icons/study.png" alt="" width="44" height="44">Education</button>
           <button data-file="contact"><img src="static/images/desk-icons/contact.png" alt="" width="44" height="44">Address book</button>
+          <button class="game-icon" data-play-drive hidden><img src="static/images/desk-icons/runner.png" alt="" width="44" height="44">Lab runner</button>
         </nav>
         <section id="window" aria-labelledby="window-title" class="window">
           <header class="titlebar">
@@ -32,9 +33,10 @@
           </header>
           <div id="content" class="content" tabindex="0">
             <article class="card">
-              <img class="portrait" src="static/images/face.png" alt="">
-              <h3>Conan Po Dewitt</h3>
-              <p class="byline">Software engineer · Perth, WA</p>
+              <header class="profile-heading">
+                <h3>Conan (Po) Dewitt</h3>
+                <p class="byline">Software engineer · Perth, WA</p>
+              </header>
               <p>I work on mainframe systems at Rocket Software. Before that, I helped build the software that tracks medical equipment at Sir Charles Gairdner Hospital.</p>
               <a href="static/files/conanpodewitt.pdf" target="_blank" rel="noopener noreferrer">Read my résumé (PDF)</a>
               <p>I’m interested in AI-controlled robotics. My Pioneer 3-AT project explored how a language model could control a mobile robot.</p>
@@ -44,9 +46,34 @@
           </div>
         </section>
       </section>
-      <footer class="taskbar"><div id="tasks" aria-label="Open files"></div></footer>
+      <footer class="taskbar">
+        <button id="show-desktop" title="Show desktop" aria-label="Show desktop"><img src="static/images/thinking-face.png" alt="" width="28" height="28"></button>
+        <nav id="tasks" aria-label="Open applications"></nav>
+      </footer>
   </main>
+  <dialog id="drive-game" aria-labelledby="drive-title">
+    <header class="titlebar"><h2 id="drive-title">Lab runner</h2><span class="drive-status" role="status"></span><button data-toggle-controls aria-controls="drive-controls" aria-pressed="false">Controls</button><button data-restart>Reset lab</button><form method="dialog"><button aria-label="Close driving game" autofocus>×</button></form></header>
+    <div class="track">
+      <div class="drive-view" tabindex="-1" aria-label="Driving view" role="group"></div>
+      <dialog class="window drive-popup" aria-labelledby="prompt-title" aria-describedby="prompt-message">
+        <header class="titlebar"><h2 id="prompt-title"></h2></header>
+        <div class="prompt-body">
+          <img src="static/images/desk-icons/runner.png" alt="" width="44" height="44">
+          <p id="prompt-message"></p>
+        </div>
+        <footer><button data-dismiss></button><button data-accept></button></footer>
+      </dialog>
+      <aside class="sensor" aria-label="Pioneer instruments">
+        <header>Lidar <span>8 m</span></header>
+        <canvas class="radar" width="184" height="184" aria-label="Local lidar returns" role="img"></canvas>
+      </aside>
+      <div id="drive-controls" class="drive-controls" role="group" aria-label="Touch driving controls">
+        <div><button data-drive="left" aria-label="Steer left">◀</button><button data-drive="right" aria-label="Steer right">▶</button></div>
+        <div><button data-drive="reverse" aria-label="Brake and reverse">▼</button><button data-drive="forward" aria-label="Accelerate">▲</button></div>
+      </div>
+    </div>
+  </dialog>
   <noscript><style>.files,.titlebar button,.taskbar{display:none}</style><p>Email <a href="mailto:conanpodewitt@gmail.com">Conan</a></p></noscript>
-  <script type="module" src="src/desktop.js?v=9"></script>
+  <script type="module" src="src/desktop.js?v=15"></script>
 </body>
 </html>

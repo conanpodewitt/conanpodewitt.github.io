@@ -9,10 +9,10 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible { outline:3px soli
 .system-bar,.taskbar { justify-content:space-between; background:var(--silver); padding:0 .8rem; gap:.5rem; min-height:42px; font:.9rem/1.2 ui-monospace,monospace; }
 .system-bar { border-bottom:2px solid var(--ink); }
 .system-bar h1 { font:bold 1.05rem/1.2 ui-monospace,monospace; display:flex; gap:.55rem; align-items:center; margin:0; }
-.system-bar img { width:25px; height:25px; }
 .workspace { grid-area:2 / 1; isolation:isolate; min-height:0; position:relative; overflow:hidden; background:#414976 url('../images/perth-skyline.png') center / cover no-repeat; image-rendering:pixelated; }
-.files { position:absolute; inset:1rem auto auto .8rem; display:grid; gap:.55rem; }
-.files button { display:grid; justify-items:center; align-content:center; gap:.35rem; width:5.3rem; min-height:4.6rem; border:1px solid transparent; background:transparent; color:white; font:bold .9rem/1.2 ui-monospace,monospace; text-shadow:1px 1px #182139,0 0 4px #182139; }
+.files { position:absolute; inset:1rem .8rem auto; pointer-events:none; display:grid; justify-items:start; gap:.55rem; }
+.files .game-icon { position:absolute; right:0; top:0; }
+.files button { pointer-events:auto; display:grid; justify-items:center; align-content:center; gap:.35rem; width:5.3rem; min-height:4.6rem; border:1px solid transparent; background:transparent; color:white; font:bold .9rem/1.2 ui-monospace,monospace; text-shadow:1px 1px #182139,0 0 4px #182139; }
 .files button:hover,.files button:focus-visible { background:#24325bac; border:1px dotted white; }
 .files img { width:44px; height:44px; image-rendering:pixelated; }
 .window { position:absolute; top:12%; left:16%; width:min(27rem,67%); max-height:82%; display:flex; flex-direction:column; border:2px solid var(--ink); background:var(--paper); box-shadow:5px 5px 0 #1e253bcf; image-rendering:auto; }
@@ -25,8 +25,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible { outline:3px soli
 .content h3 { margin:.1rem 0; font:bold clamp(1.55rem,2.7vw,2.25rem)/1.14 Georgia,serif; letter-spacing:-.035em; }
 .content p { margin:.9rem 0; }
 .content .byline,.meta { font:.85rem/1.55 ui-monospace,monospace; color:#50566a; }
-.content .byline { margin:.4rem 0 1.2rem; }
-.portrait { width:50px; height:50px; margin-bottom:.75rem; }
+.profile-heading { margin-bottom:1.2rem; }
+.content .byline { margin:.4rem 0 0; }
 .content a { color:#273e75; text-underline-offset:3px; }
 .content details { border-bottom:1px solid #b6b6a8; padding:.8rem 0; }
 .content summary { font-weight:650; cursor:pointer; }
@@ -34,22 +34,27 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible { outline:3px soli
 .content ul { padding-left:1.25rem; }
 .content li + li { margin-top:.45rem; }
 .contact-list { display:grid; gap:.85rem; }
-.taskbar { grid-area:3 / 1; border-top:2px solid var(--ink); padding:.25rem .4rem; }
-.taskbar button { min-height:34px; padding:.3rem .65rem; }
-#tasks { display:flex; gap:.25rem; flex-wrap:wrap; }
+.taskbar { min-width:0; justify-content:flex-start; grid-area:3 / 1; border-top:2px solid var(--ink); padding:.25rem .4rem; }
+.taskbar button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:34px; min-width:36px; padding:.25rem .4rem; }
+.taskbar img { width:22px; height:22px; image-rendering:pixelated; }
+#show-desktop { flex:none; padding:0 calc(.3rem + 2px); }
+#show-desktop img { width:28px; height:28px; }
+#show-desktop:active { background:#cbc6b6; box-shadow:inset 2px 2px #77796d,inset -1px -1px white; }
+#show-desktop:active img { transform:translate(1px,1px); }
+#tasks { display:flex; align-items:center; gap:.25rem; min-height:38px; overflow-x:auto; scrollbar-width:none; padding:2px; }
+#tasks button { flex:none; white-space:nowrap; }
 #tasks [aria-pressed=true] { box-shadow:inset 1px 1px #77796d; background:#faf6e7; }
 @media(max-width:640px) {
  .workspace { background-size:cover; background-position:68% center; }
  .titlebar button { width:42px; height:38px; }
- .files { inset:.35rem .25rem auto; grid-template-columns:1fr 1fr 1fr auto 1fr; align-items:start; gap:0; }
+ .files { inset:.35rem .25rem auto; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:start; gap:0; }
+ .files .game-icon { position:static; }
  .files button { width:100%; min-width:0; min-height:4rem; padding-inline:1px; gap:.15rem; font-size:.78rem; }
  .window { left:4%; top:5.6rem; width:92%; max-height:calc(100% - 6rem); }
- .taskbar { font-size:.8rem; }
  .taskbar button { padding:.3rem .4rem; }
- .portrait { width:36px; height:36px; }
  .content { padding:1rem; }
 }
-@media(max-height:500px) and (min-width:641px) { .files { grid-template-columns:repeat(2,1fr); } .window { left:26%; top:4%; max-height:92%; } }
+@media(max-height:500px) and (min-width:641px) { .files { grid-template-columns:repeat(2,5.3rem); } .window { left:26%; top:4%; max-height:92%; } }
 .screen { height:100vh; height:100dvh; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
 desk-model { display:block; margin:.75rem 0; }
 desk-model:defined { height:clamp(140px,22vh,200px); background:radial-gradient(ellipse at 50% 65%,#51566e,#292e48 75%); color:#fff9e9; border:2px inset var(--silver); }
@@ -57,3 +62,38 @@ desk-model canvas { width:100%; height:100%; display:block; image-rendering:pixe
 .jump { font:inherit; border:0; padding:0; background:none; text-decoration:underline; text-underline-offset:3px; color:#273e75; }
 .skill-links { display:flex; flex-wrap:wrap; gap:.25rem .85rem; margin:.4rem 0 1rem; }
 .content [tabindex="-1"]:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.drive-launch,.drive-controls button { background:var(--silver); color:var(--ink); border:2px outset #ece8db; padding:.4rem .65rem; font:.87rem/1.3 ui-monospace,monospace; }
+.drive-launch { display:block; margin:.65rem 0; }
+#drive-game { inset:0; margin:0; width:100%; max-width:none; height:100dvh; max-height:none; padding:0; border:0; background:var(--paper); color:var(--ink); box-shadow:5px 5px #202438; }
+#drive-game[open] { display:flex; flex-direction:column; }
+#drive-game::backdrop { background:#19233ba6; }
+#drive-game .titlebar { cursor:default; }
+#drive-game [data-restart],#drive-game [data-toggle-controls] { width:auto; padding:0 .65rem; font:.82rem ui-monospace,monospace; }
+.track { position:relative; flex:1; min-height:6rem; background:#242b40; border:2px inset var(--silver); }
+.drive-view { height:100%; }
+.sensor { position:absolute; right:.5rem; top:.5rem; width:clamp(118px,22vw,184px); max-height:80%; overflow:auto; background:#142321; color:#b7e6cc; border:2px outset var(--silver); font:.78rem/1.3 ui-monospace,monospace; }
+.sensor header { display:flex; justify-content:space-between; padding:.2rem .4rem; }
+.radar { display:block; width:100%; height:auto; image-rendering:pixelated; }
+@media(max-height:500px) { .sensor { width:120px; } }
+
+.drive-view canvas { width:100%; height:100%; display:block; image-rendering:pixelated; }
+.drive-controls { display:none; position:absolute; inset:auto max(.65rem,env(safe-area-inset-right)) max(.75rem,env(safe-area-inset-bottom)) max(.65rem,env(safe-area-inset-left)); justify-content:space-between; pointer-events:none; }
+.drive-controls div { display:flex; gap:.3rem; align-items:end; }
+.drive-controls button { pointer-events:auto; touch-action:none; user-select:none; width:clamp(45px,12vw,66px); height:54px; padding:0; color:#fff9e9; background:#263143cd; border:2px solid #c1c5ba; border-radius:.6rem; font:bold .85rem ui-monospace,monospace; }
+.drive-controls [data-drive=forward] { height:66px; border-color:#aad3be; }
+.drive-controls button:active { background:#54687e; }
+#drive-game.touch-drive .drive-controls { display:flex; }
+
+.drive-status { max-width:50%; font:.78rem/1.2 ui-monospace,monospace; }
+.drive-status:empty { display:none; }
+
+.drive-popup.window { position:fixed; inset:0; margin:auto; width:min(22rem,calc(100% - 2rem)); height:fit-content; padding:3px; color:var(--ink); background:var(--silver); }
+.drive-popup:not([open]) { display:none; }
+.drive-popup::backdrop { background:#18213940; }
+.prompt-body { display:flex; align-items:center; gap:1rem; padding:1rem; }
+.prompt-body img { image-rendering:pixelated; }
+.prompt-body p { margin:0; }
+.drive-popup footer { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:.45rem; padding:0 .75rem .75rem; }
+.drive-popup footer button { background:var(--silver); border:2px outset #ece8db; padding:.4rem .7rem; font:.87rem ui-monospace,monospace; }
+#drive-game button:focus-visible { outline:2px dotted currentColor; outline-offset:-4px; }
+#drive-game .drive-view:focus { outline:none; }
