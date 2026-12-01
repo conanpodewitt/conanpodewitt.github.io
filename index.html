@@ -78,6 +78,7 @@
       width:100%;
       height:100%;
       touch-action:none;
+      position:relative;
     }
     #viewport canvas{
       display:block;
@@ -116,6 +117,152 @@
     }
 
     a { color:var(--accent); }
+
+    .screen-desktop{
+      position:absolute;
+      z-index:2;
+      overflow:hidden;
+      background:#6B5A4A;
+      color:#FAEDCD;
+      opacity:0;
+      pointer-events:none;
+      user-select:none;
+      font-family:Neucha, sans-serif;
+      font-size:calc(var(--screen-h, 400px) * 0.045);
+    }
+    .screen-desktop.is-on{
+      opacity:1;
+      pointer-events:auto;
+    }
+    .screen-desktop-home{
+      display:grid;
+      grid-template-columns:repeat(2, calc(var(--screen-w, 400px) * 0.16));
+      grid-auto-rows:min-content;
+      justify-content:start;
+      align-content:start;
+      height:100%;
+      padding:calc(var(--screen-h, 400px) * 0.05) calc(var(--screen-w, 400px) * 0.045);
+      gap:calc(var(--screen-h, 400px) * 0.038) calc(var(--screen-w, 400px) * 0.035);
+      box-sizing:border-box;
+    }
+    .screen-icon{
+      appearance:none;
+      background:none;
+      border:0;
+      padding:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-start;
+      gap:0.25em;
+      color:inherit;
+      cursor:pointer;
+      width:100%;
+      min-width:0;
+      min-height:0;
+    }
+    .screen-icon:focus-visible{
+      outline:2px solid var(--accent);
+      outline-offset:2px;
+    }
+    .screen-icon-tile{
+      width:calc(var(--screen-w, 400px) * 0.14);
+      height:calc(var(--screen-w, 400px) * 0.14);
+      flex:0 0 auto;
+      background:#FAEDCD;
+      border:2px solid #222;
+      border-radius:16% 20% 14% 18%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--accent);
+    }
+    .screen-icon-label{
+      flex:0 0 auto;
+      font-size:calc(var(--screen-h, 400px) * 0.032);
+      line-height:1.1;
+      text-align:center;
+    }
+    .screen-icon-glyph{
+      display:block;
+      width:46%;
+      height:46%;
+    }
+    .screen-desktop-app{
+      position:absolute;
+      inset:0;
+      display:flex;
+      flex-direction:column;
+      background:#FAEDCD;
+      color:#000;
+    }
+    .screen-app-bar{
+      display:flex;
+      align-items:center;
+      gap:0.5em;
+      padding:0.35em 0.45em;
+      background:#FAEDCD;
+      border-bottom:2px solid #222;
+      flex:0 0 auto;
+    }
+    .screen-app-title{
+      font-family:"Cabin Sketch", cursive;
+      font-size:1.35em;
+      line-height:1.1;
+      margin:0;
+      flex:1;
+      min-width:0;
+    }
+    .screen-app-close{
+      appearance:none;
+      background:#FEFAE0;
+      color:#000;
+      border:2px solid #222;
+      border-radius:8px 12px 7px 10px;
+      font-family:Neucha, sans-serif;
+      font-size:0.95em;
+      line-height:1;
+      padding:0.2em 0.55em;
+      cursor:pointer;
+    }
+    .screen-app-close:focus-visible{
+      outline:2px solid var(--accent);
+      outline-offset:2px;
+    }
+    .screen-app-body{
+      flex:1;
+      min-height:0;
+      overflow:auto;
+      padding:0.7em 0.8em 1em;
+      color:#000;
+    }
+    .desk-prose p,
+    .desk-prose li{
+      margin:0 0 0.65em;
+      font-size:1em;
+      line-height:1.35;
+    }
+    .desk-prose h3{
+      font-family:"Cabin Sketch", cursive;
+      font-size:1.25em;
+      margin:0.2em 0 0.15em;
+    }
+    .desk-prose h4{
+      font-size:1.05em;
+      margin:0.55em 0 0.1em;
+    }
+    .desk-job + .desk-job{ margin-top:1em; padding-top:0.7em; border-top:1px solid rgba(0,0,0,0.12); }
+    .desk-muted{ color:var(--muted-color); }
+    .desk-prose ul{ margin:0.2em 0 0.6em; padding-left:1.15em; }
+    .desk-skills{ list-style:none; padding:0; }
+    .desk-skills li{
+      display:inline-block;
+      margin:0 0.4em 0.4em 0;
+      padding:0.15em 0.55em;
+      border:2px solid #222;
+      border-radius:8px 12px 7px 10px;
+      background:#FEFAE0;
+    }
   </style>
   <script type="importmap">
     {
@@ -143,7 +290,7 @@
   </header>
 
   <main>
-    <div id="viewport" role="img" aria-label="Interactive 3D cube. Drag to rotate, scroll to zoom."></div>
+    <div id="viewport"></div>
   </main>
 
   <footer class="site-footer" role="contentinfo">
@@ -152,6 +299,6 @@
     </div>
   </footer>
 
-  <script type="module" src="src/cube.js"></script>
+  <script type="module" src="src/monitor.js"></script>
 </body>
 </html>

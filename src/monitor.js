@@ -1,24 +1,28 @@
 import {
+  BufferAttribute,
+  CanvasTexture,
   FrontSide,
   Group,
   MathUtils,
   PerspectiveCamera,
   Raycaster,
   Scene,
+  SRGBColorSpace,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { createDesktop, screenCanvasSize } from "./desktop.js";
 import { creamMaterial, createSketchSolid } from "./sketchSolid.js";
 
-const CUBE_HALF = 0.5;
+const HULL_HALF = 0.5;
 const PANEL_AREA = 0.8;
 const BOTTOM_GAP = 3;
 
 const MAT_CREAM = creamMaterial(0xfaedcd);
 const MAT_POCKET = creamMaterial(0xf0e2c4);
-const MAT_WELL = creamMaterial(0x6b5a4a, FrontSide);
+const MAT_SCREEN = creamMaterial(0xffffff, FrontSide);
 
 const viewport = document.getElementById("viewport");
 
@@ -59,7 +63,7 @@ function insetRect(x0, x1, y0, y1, amount) {
 }
 
 function panelMetrics() {
-  const H = CUBE_HALF;
+  const H = HULL_HALF;
   const inset = H * (1 - Math.sqrt(PANEL_AREA));
   const recess = inset / 2;
   const extrude = inset * BOTTOM_GAP;
@@ -83,7 +87,7 @@ function panelMetrics() {
 }
 
 function buildModel(solid) {
-  const H = CUBE_HALF;
+  const H = HULL_HALF;
   const m = panelMetrics();
   const { x0, x1, y0, y1, zFront, zRear, zPocket, zBoss, pocket: p, boss: b } = m;
 
@@ -105,15 +109,22 @@ function buildModel(solid) {
   solid.addQuad(V(x1, y0, zFront), V(x0, y0, zFront), V(p.x0, p.y0, zPocket), V(p.x1, p.y0, zPocket), MAT_CREAM, true);
   solid.addQuad(V(x0, y0, zFront), V(x0, y1, zFront), V(p.x0, p.y1, zPocket), V(p.x0, p.y0, zPocket), MAT_CREAM, true);
   solid.addQuad(V(x1, y1, zFront), V(x1, y0, zFront), V(p.x1, p.y0, zPocket), V(p.x1, p.y1, zPocket), MAT_CREAM, true);
-  const well = solid.addQuad(
+  const screen = solid.addQuad(
     V(p.x0, p.y0, zPocket),
     V(p.x1, p.y0, zPocket),
     V(p.x1, p.y1, zPocket),
     V(p.x0, p.y1, zPocket),
-    MAT_WELL,
+    MAT_SCREEN,
     false,
   );
-  well.userData.role = "well";
+  screen.userData.role = "screen";
+  screen.geometry.setAttribute(
+    "uv",
+    new BufferAttribute(
+      new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]),
+      2,
+    ),
+  );
 
   solid.addQuad(V(x0, y1, zRear), V(x1, y1, zRear), V(b.x1, b.y1, zBoss), V(b.x0, b.y1, zBoss), MAT_POCKET, true);
   solid.addQuad(V(x1, y0, zRear), V(x0, y0, zRear), V(b.x0, b.y0, zBoss), V(b.x1, b.y0, zBoss), MAT_POCKET, true);
@@ -135,7 +146,25 @@ function startScene() {
 
   renderer.setClearColor(0x000000, 0);
   renderer.domElement.style.display = "block";
+  renderer.domElement.setAttribute("role", "img");
+  renderer.domElement.setAttribute(
+    "aria-label",
+    "Interactive 3D monitor. Drag to rotate, scroll to zoom. Click the screen to use the desktop.",
+  );
+
+  const desktop = createDesktop();
+  const pocket = panelMetrics().pocket;
+  const canvasSize = screenCanvasSize((pocket.x1 - pocket.x0) / (pocket.y1 - pocket.y0));
+  desktop.canvas.width = canvasSize.width;
+  desktop.canvas.height = canvasSize.height;
+  const screenTex = new CanvasTexture(desktop.canvas);
+  screenTex.colorSpace = SRGBColorSpace;
+  MAT_SCREEN.map = screenTex;
+  MAT_SCREEN.needsUpdate = true;
+  desktop.setTexture(screenTex);
+
   viewport.replaceChildren(renderer.domElement);
+  viewport.append(desktop.overlay);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(45, 1, 0.1, 50);
@@ -159,15 +188,16 @@ function startScene() {
 
   const raycaster = new Raycaster();
   const pointer = new Vector2();
-  const wellCenter = new Vector3();
-  const wellNormal = new Vector3();
+  const screenCenter = new Vector3();
+  const screenNormal = new Vector3();
+  const ndc = new Vector3();
   let lastScale = 0;
   let faceMode = false;
   let cameraAnim = null;
   let savedView = null;
   let pointerDown = null;
 
-  function frameCube(aspect) {
+  function frameMonitor(aspect) {
     const scale = aspect >= 1 ? 1.4 : 1.08;
     group.scale.setScalar(scale);
     controls.minDistance = 1.1 * scale;
@@ -177,20 +207,20 @@ function startScene() {
     }
   }
 
-  function wellFrame(outPos, outTarget) {
+  function screenFrame(outPos, outTarget) {
     const m = panelMetrics();
     const p = m.pocket;
-    wellCenter.set((p.x0 + p.x1) / 2, 0, m.zPocket);
-    wellCenter.applyMatrix4(group.matrixWorld);
-    wellNormal.set(0, 0, 1).transformDirection(group.matrixWorld);
+    screenCenter.set((p.x0 + p.x1) / 2, 0, m.zPocket);
+    screenCenter.applyMatrix4(group.matrixWorld);
+    screenNormal.set(0, 0, 1).transformDirection(group.matrixWorld);
     const width = (p.x1 - p.x0) * group.scale.x;
     const height = (p.y1 - p.y0) * group.scale.y;
     const margin = 1.12;
     const halfFov = MathUtils.degToRad(camera.fov) / 2;
     const distH = (height * margin) / 2 / Math.tan(halfFov);
     const distW = (width * margin) / 2 / (Math.tan(halfFov) * camera.aspect);
-    outTarget.copy(wellCenter);
-    outPos.copy(wellCenter).addScaledVector(wellNormal, Math.max(distH, distW) * 1.25);
+    outTarget.copy(screenCenter);
+    outPos.copy(screenCenter).addScaledVector(screenNormal, Math.max(distH, distW) * 1.25);
   }
 
   function tweenCamera(toPos, toTarget, onDone) {
@@ -203,6 +233,42 @@ function startScene() {
       dur: 520,
       onDone,
     };
+  }
+
+  function projectScreenRect() {
+    const m = panelMetrics();
+    const p = m.pocket;
+    const corners = [
+      V(p.x0, p.y0, m.zPocket),
+      V(p.x1, p.y0, m.zPocket),
+      V(p.x1, p.y1, m.zPocket),
+      V(p.x0, p.y1, m.zPocket),
+    ];
+    const width = renderer.domElement.clientWidth;
+    const height = renderer.domElement.clientHeight;
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const corner of corners) {
+      ndc.copy(corner).applyMatrix4(group.matrixWorld).project(camera);
+      const x = (ndc.x * 0.5 + 0.5) * width;
+      const y = (-ndc.y * 0.5 + 0.5) * height;
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+    }
+    return { left: minX, top: minY, width: maxX - minX, height: maxY - minY };
+  }
+
+  function syncDesktop() {
+    const on = faceMode && !cameraAnim;
+    if (on) {
+      group.updateMatrixWorld(true);
+      desktop.layout(projectScreenRect());
+    }
+    desktop.setActive(on);
   }
 
   function applyCamera(pos, target) {
@@ -222,7 +288,7 @@ function startScene() {
     const toPos = new Vector3();
     const toTarget = new Vector3();
     group.updateMatrixWorld(true);
-    wellFrame(toPos, toTarget);
+    screenFrame(toPos, toTarget);
     controls.enabled = false;
     faceMode = true;
     viewport.style.cursor = "default";
@@ -231,6 +297,8 @@ function startScene() {
 
   function exitFace() {
     if (!faceMode || cameraAnim || !savedView) return;
+    desktop.capture();
+    desktop.setActive(false);
     const restore = savedView;
     savedView = null;
     tweenCamera(restore.pos, restore.target, () => {
@@ -251,8 +319,8 @@ function startScene() {
   const viewDir = new Vector3();
   const hitNormal = new Vector3();
 
-  function isWellHit(hit) {
-    if (hit.object.userData.role !== "well" || !hit.face) return false;
+  function isScreenHit(hit) {
+    if (hit.object.userData.role !== "screen" || !hit.face) return false;
     camera.getWorldDirection(viewDir);
     hitNormal.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
     return hitNormal.dot(viewDir) < 0;
@@ -260,10 +328,12 @@ function startScene() {
 
   function onPointerDown(event) {
     if (event.button !== 0) return;
+    if (desktop.contains(event.target)) return;
     pointerDown = { x: event.clientX, y: event.clientY };
   }
 
   function onPointerUp(event) {
+    if (desktop.contains(event.target)) return;
     if (!pointerDown || event.button !== 0) return;
     const dx = event.clientX - pointerDown.x;
     const dy = event.clientY - pointerDown.y;
@@ -274,17 +344,17 @@ function startScene() {
       if (hits.length === 0) exitFace();
       return;
     }
-    if (hits.some((h) => isWellHit(h))) enterFace();
+    if (hits.some((h) => isScreenHit(h))) enterFace();
   }
 
   function onPointerMove(event) {
     if (faceMode || cameraAnim) return;
     const hits = pick(event);
-    viewport.style.cursor = hits.some((h) => isWellHit(h)) ? "pointer" : "grab";
+    viewport.style.cursor = hits.some((h) => isScreenHit(h)) ? "pointer" : "grab";
   }
 
   function onWheel(event) {
-    if (!faceMode || cameraAnim) return;
+    if (!faceMode || cameraAnim || desktop.isAppOpen()) return;
     event.preventDefault();
     const offset = new Vector3().subVectors(camera.position, controls.target);
     const next = Math.min(6, Math.max(0.35, offset.length() * (event.deltaY > 0 ? 1.08 : 0.92)));
@@ -304,16 +374,17 @@ function startScene() {
     if (width === 0 || height === 0) return;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    frameCube(camera.aspect);
+    frameMonitor(camera.aspect);
     if (faceMode && !cameraAnim) {
       const pos = new Vector3();
       const target = new Vector3();
       group.updateMatrixWorld(true);
-      wellFrame(pos, target);
+      screenFrame(pos, target);
       applyCamera(pos, target);
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
+    syncDesktop();
   }
 
   const ro = new ResizeObserver(resize);
@@ -340,6 +411,7 @@ function startScene() {
       controls.update();
     }
     renderer.render(scene, camera);
+    syncDesktop();
   }
 
   function play() {
