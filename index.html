@@ -1,304 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Conan (Po) Dewitt</title>
-  <link rel="stylesheet" href="static/css/bootstrap.css" />
-  <link rel="icon" href="static/images/favicon.ico" type="image/x-icon" />
-  <style>
-    :root{
-      --cream-page:  #FEFAE0;
-      --cream-nav:   #FAEDCD;
-      --cream-footer:#FAEDCD;
-      --text-color:  #000000;
-      --muted-color: #401F3E;
-      --accent:      #861657;
-    }
-
-    html,body{
-      height:100%;
-      margin:0;
-      overflow:hidden;
-    }
-    body{
-      min-height:100vh;
-      background:var(--cream-page);
-      color:var(--text-color);
-      -webkit-font-smoothing:antialiased;
-      -moz-osx-font-smoothing:grayscale;
-      display:flex;
-      flex-direction:column;
-    }
-
-    .sticky-header{
-      position: sticky;
-      top:0;
-      z-index:1030;
-      width:100%;
-      background:var(--cream-nav);
-      backdrop-filter: blur(2px);
-      flex:0 0 auto;
-    }
-    .site-inner{
-      margin:0 auto;
-      width:50vw;
-      max-width:980px;
-      min-width:320px;
-      padding:0 1rem;
-    }
-    @media (max-width:1000px){
-      .site-inner{ width:90vw; min-width:0; }
-    }
-
-    .header-top{ padding:0.4rem 0; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; }
-    .header-left {
-      display:flex;
-      flex-direction:column;
-      align-items:stretch;
-      width:fit-content;
-      max-width:100%;
-      min-width:0;
-    }
-    .header-left .h1 { font-size:1.85rem; line-height:1; margin:0; }
-    .site-subtitle {
-      color:var(--muted-color);
-      font-size:.85rem;
-      margin:0.15rem 0 0;
-      text-align:left;
-    }
-
-    main{
-      flex:1;
-      min-height:0;
-      padding:0;
-      position:relative;
-    }
-    #viewport{
-      width:100%;
-      height:100%;
-      touch-action:none;
-      position:relative;
-    }
-    #viewport canvas{
-      display:block;
-      width:100%;
-      height:100%;
-    }
-    .viewport-fallback{
-      margin:0;
-      padding:2rem 1rem;
-      text-align:center;
-      color:var(--muted-color);
-    }
-
-    img.face {
-      max-width:56px;
-      border-radius:6px;
-      display:block;
-      transform-style: preserve-3d;
-      backface-visibility: visible;
-      animation: spinY 5s infinite linear;
-    }
-
-    @keyframes spinY {
-      0% { transform: perspective(600px) rotateY(0deg); }
-      100% { transform: perspective(600px) rotateY(360deg); }
-    }
-
-    .site-footer{
-      width:100%;
-      background:var(--cream-footer);
-      border-top:1px solid rgba(0,0,0,0.03);
-      padding:0.3rem 0;
-      text-align:center;
-      flex:0 0 auto;
-      font-size:0.8rem;
-    }
-
-    a { color:var(--accent); }
-
-    .screen-desktop{
-      position:absolute;
-      z-index:2;
-      overflow:hidden;
-      background:#6B5A4A;
-      color:#FAEDCD;
-      opacity:0;
-      pointer-events:none;
-      user-select:none;
-      font-family:Neucha, sans-serif;
-      font-size:calc(var(--screen-h, 400px) * 0.045);
-    }
-    .screen-desktop.is-on{
-      opacity:1;
-      pointer-events:auto;
-    }
-    .screen-desktop-home{
-      display:grid;
-      grid-template-columns:repeat(2, calc(var(--screen-w, 400px) * 0.16));
-      grid-auto-rows:min-content;
-      justify-content:start;
-      align-content:start;
-      height:100%;
-      padding:calc(var(--screen-h, 400px) * 0.05) calc(var(--screen-w, 400px) * 0.045);
-      gap:calc(var(--screen-h, 400px) * 0.038) calc(var(--screen-w, 400px) * 0.035);
-      box-sizing:border-box;
-    }
-    .screen-icon{
-      appearance:none;
-      background:none;
-      border:0;
-      padding:0;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:flex-start;
-      gap:0.25em;
-      color:inherit;
-      cursor:pointer;
-      width:100%;
-      min-width:0;
-      min-height:0;
-    }
-    .screen-icon:focus-visible{
-      outline:2px solid var(--accent);
-      outline-offset:2px;
-    }
-    .screen-icon-tile{
-      width:calc(var(--screen-w, 400px) * 0.14);
-      height:calc(var(--screen-w, 400px) * 0.14);
-      flex:0 0 auto;
-      background:#FAEDCD;
-      border:2px solid #222;
-      border-radius:16% 20% 14% 18%;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      color:var(--accent);
-    }
-    .screen-icon-label{
-      flex:0 0 auto;
-      font-size:calc(var(--screen-h, 400px) * 0.032);
-      line-height:1.1;
-      text-align:center;
-    }
-    .screen-icon-glyph{
-      display:block;
-      width:46%;
-      height:46%;
-    }
-    .screen-desktop-app{
-      position:absolute;
-      inset:0;
-      display:flex;
-      flex-direction:column;
-      background:#FAEDCD;
-      color:#000;
-    }
-    .screen-app-bar{
-      display:flex;
-      align-items:center;
-      gap:0.5em;
-      padding:0.35em 0.45em;
-      background:#FAEDCD;
-      border-bottom:2px solid #222;
-      flex:0 0 auto;
-    }
-    .screen-app-title{
-      font-family:"Cabin Sketch", cursive;
-      font-size:1.35em;
-      line-height:1.1;
-      margin:0;
-      flex:1;
-      min-width:0;
-    }
-    .screen-app-close{
-      appearance:none;
-      background:#FEFAE0;
-      color:#000;
-      border:2px solid #222;
-      border-radius:8px 12px 7px 10px;
-      font-family:Neucha, sans-serif;
-      font-size:0.95em;
-      line-height:1;
-      padding:0.2em 0.55em;
-      cursor:pointer;
-    }
-    .screen-app-close:focus-visible{
-      outline:2px solid var(--accent);
-      outline-offset:2px;
-    }
-    .screen-app-body{
-      flex:1;
-      min-height:0;
-      overflow:auto;
-      padding:0.7em 0.8em 1em;
-      color:#000;
-    }
-    .desk-prose p,
-    .desk-prose li{
-      margin:0 0 0.65em;
-      font-size:1em;
-      line-height:1.35;
-    }
-    .desk-prose h3{
-      font-family:"Cabin Sketch", cursive;
-      font-size:1.25em;
-      margin:0.2em 0 0.15em;
-    }
-    .desk-prose h4{
-      font-size:1.05em;
-      margin:0.55em 0 0.1em;
-    }
-    .desk-job + .desk-job{ margin-top:1em; padding-top:0.7em; border-top:1px solid rgba(0,0,0,0.12); }
-    .desk-muted{ color:var(--muted-color); }
-    .desk-prose ul{ margin:0.2em 0 0.6em; padding-left:1.15em; }
-    .desk-skills{ list-style:none; padding:0; }
-    .desk-skills li{
-      display:inline-block;
-      margin:0 0.4em 0.4em 0;
-      padding:0.15em 0.55em;
-      border:2px solid #222;
-      border-radius:8px 12px 7px 10px;
-      background:#FEFAE0;
-    }
-  </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./static/vendor/three/three.module.js",
-        "three/addons/": "./static/vendor/three/addons/"
-      }
-    }
-  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#24325b">
+  <title>Conan’s desk · Conan Po Dewitt</title>
+  <meta name="description" content="The personal desktop of Conan Po Dewitt, a software engineer in Perth, Western Australia.">
+  <link rel="icon" href="static/images/favicon.ico">
+  <link rel="stylesheet" href="static/css/desktop.css?v=6">
+  <script type="importmap">{"imports":{"three":"./static/vendor/three/three.module.js","three/addons/":"./static/vendor/three/addons/"}}</script>
 </head>
-
 <body>
-  <header class="sticky-header" role="banner">
-    <div class="site-inner">
-      <div class="header-top">
-        <div class="header-left">
-          <h1 class="h1 mb-0"><strong>Conan (Po) Dewitt</strong></h1>
-          <div class="site-subtitle">Software Engineer · Perth · Western Australia</div>
-        </div>
-        <div class="d-none d-md-block text-end">
-          <img src="static/images/face.png" alt="Conan Dewitt" class="face" onerror="this.style.display='none'">
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <div id="viewport"></div>
+  <main class="screen">
+      <header class="system-bar">
+        <h1><img src="static/images/face.png" alt=""> Conan’s desk</h1>
+        <time id="clock" aria-label="Local time in Perth">Perth</time>
+      </header>
+      <section class="workspace" id="workspace" aria-label="Desktop files">
+        <nav class="files" aria-label="Applications">
+          <button data-file="about"><img src="static/images/desk-icons/about.png" alt="" width="44" height="44">Read me</button>
+          <button data-file="work"><img src="static/images/desk-icons/work.png" alt="" width="44" height="44">Work log</button>
+          <button data-file="projects"><img src="static/images/desk-icons/projects.png" alt="" width="44" height="44">Project lab</button>
+          <button data-file="study"><img src="static/images/desk-icons/study.png" alt="" width="44" height="44">Education</button>
+          <button data-file="contact"><img src="static/images/desk-icons/contact.png" alt="" width="44" height="44">Address book</button>
+        </nav>
+        <section id="window" aria-labelledby="window-title" class="window">
+          <header class="titlebar">
+            <h2 id="window-title">Read me</h2>
+            <button id="minimise" aria-label="Minimise window">−</button>
+            <button id="close" aria-label="Close window">×</button>
+          </header>
+          <div id="content" class="content" tabindex="0">
+            <article class="card">
+              <img class="portrait" src="static/images/face.png" alt="">
+              <h3>Conan Po Dewitt</h3>
+              <p class="byline">Software engineer · Perth, WA</p>
+              <p>I work on mainframe systems at Rocket Software. Before that, I helped build the software that tracks medical equipment at Sir Charles Gairdner Hospital.</p>
+              <a href="static/files/conanpodewitt.pdf" target="_blank" rel="noopener noreferrer">Read my résumé (PDF)</a>
+              <p>I’m interested in AI-controlled robotics. My Pioneer 3-AT project explored how a language model could control a mobile robot.</p>
+              <desk-model data-model="pioneer" aria-label="Pioneer 3-AT mobile robot"></desk-model>
+              <button class="jump" data-app="projects" data-entry="pioneer-project" hidden>Explore the Pioneer project</button>
+            </article>
+          </div>
+        </section>
+      </section>
+      <footer class="taskbar"><div id="tasks" aria-label="Open files"></div></footer>
   </main>
-
-  <footer class="site-footer" role="contentinfo">
-    <div class="site-inner">
-      &copy; 2026 Conan (Po) Dewitt. All rights reserved.
-    </div>
-  </footer>
-
-  <script type="module" src="src/monitor.js"></script>
+  <noscript><style>.files,.titlebar button,.taskbar{display:none}</style><p>Email <a href="mailto:conanpodewitt@gmail.com">Conan</a></p></noscript>
+  <script type="module" src="src/desktop.js?v=9"></script>
 </body>
 </html>

@@ -1,49 +1,42 @@
-export const summary = [
-  "I'm a software engineer who enjoys working on complex technical challenges. I've built experience across medical technology systems, mobile robotics, and high-performance applications, which has given me a solid technical foundation.",
-  "I have a Bachelor's in Engineering Science and a Master's in Professional Engineering specialising in Software Engineering. I enjoy staying up to date with new technologies and their unique applications.",
-  "I focus on writing clean code, collaborating effectively with teams, and delivering results. I'm adaptable and communicate well, which helps me contribute to projects across different domains.",
-];
-
 export const experience = [
   {
     company: "Rocket Software",
-    tenure: "7 months",
     roles: [
       {
         title: "Software Engineer I",
+        model: "mainframe",
         dates: "August 2026 – Present",
         place: "Perth, WA",
         bullets: [],
       },
       {
-        title: "Software Engineering Intern - NextGen",
+        title: "Software Engineering Intern · NextGen Academy",
+        summary: "NextGen was an intensive academy in mainframe systems programming. I learned by writing programs, submitting jobs and navigating IBM Z through a 3270 terminal.",
+        model: "terminal",
         dates: "February 2026 – August 2026",
         place: "Perth, WA",
         bullets: [
-          "Accelerated Professional Development: Excelled in a fast-paced mainframe Systems Programming ecosystem.",
-          "IBM Z Series Expertise: Mastered IBM Z architecture with advanced 3270 terminal proficiency.",
-          "Low-Level Programming: Developed strong competency in High-Level Assembler (HLASM).",
-          "Workload Orchestration: Built and managed mainframe job schedules utilizing robust JCL.",
-          "Application Design: Created ISPF screens using REXX, DTL, and IBM COBOL.",
-          "Enterprise Systems: Operated CICS/IMS transaction managers, Db2/IMS databases, and Rocket Model 204 (SOUL).",
+          "Practised low-level programming in High-Level Assembler (HLASM).",
+          "Learned to describe and run batch jobs with JCL.",
+          "Used REXX, DTL and IBM COBOL in exercises on building ISPF screens.",
+          "Studied transaction processing in CICS and IMS, alongside Db2, IMS databases and Rocket Model 204 (SOUL).",
         ],
       },
     ],
   },
   {
     company: "Sir Charles Gairdner Hospital",
-    tenure: "2 years 1 month",
     roles: [
       {
         title: "Full-stack Developer",
+        model: "djangoStack",
         dates: "April 2024 – January 2026",
         place: "Nedlands, Western Australia",
         bullets: [
-          "I contributed to the successful launch of eMED2.",
-          "Involved in overhauling and refactoring legacy code in the codebase, addressing security concerns that needed attention.",
-          "Made extensive updates to eMED's external loan applet, improving its functionality and reliability.",
-          "My work includes both maintaining existing systems and implementing new features as the platform continues to evolve.",
-          "Implemented and initialised a Vaultwarden password server that is utilised by the Medical Technology and Physics team and authored a step-by-step README with all commands and verification steps to enable reproducible, secure deployments.",
+          "Helped launch eMED2.",
+          "Refactored legacy code to address security issues.",
+          "Updated eMED’s external loan applet.",
+          "Set up Vaultwarden for the Medical Technology and Physics team and documented how to deploy and verify it.",
         ],
       },
       {
@@ -60,7 +53,6 @@ export const experience = [
   },
   {
     company: "City of Bayswater",
-    tenure: "4 years 4 months",
     roles: [
       {
         title: "Shift Supervisor",
@@ -73,6 +65,7 @@ export const experience = [
       },
       {
         title: "Swim Instructor",
+        model: "paceClock",
         dates: "September 2020 – April 2024",
         place: "Embleton, Western Australia",
         bullets: [
@@ -98,4 +91,28 @@ export const education = [
   },
 ];
 
-export const skills = ["IBM IMS", "z/OS", "VSAM"];
+export const projects = [
+  { id: "pioneer-project", name: "Pioneer 3-AT", title: "Language-model control",
+    meta: "July 2024 – May 2025 · The University of Western Australia",
+    description: "I built a containerised ROS 2 system that connected camera captions, language-model prompts and robot commands. A caption described what the robot could see. The prompt combined that description with the instruction, and a separate component executed the resulting command.",
+    model: "pioneer" },
+  { id: "computing", name: "High-performance computing", title: "Multiplying sparse matrices",
+    meta: "C · OpenMP · MPI",
+    description: "I compared ways to multiply two randomly generated sparse matrices in C. OpenMP lets threads share the input matrices. With MPI, processes have separate memory and exchange data. The calculation stays the same across both approaches, which makes it a useful way to compare the cost of dividing up the work.",
+    url: "https://github.com/conanpodewitt/omp-mpi-matrix-multiplier", model: "matrices" },
+  { id: "ensemble", name: "Machine learning", title: "Ensemble classifiers",
+    description: "I explored voting classifiers for tumour classification and random forests for face recognition.",
+    url: "https://github.com/conanpodewitt/ensemble-learning" },
+];
+
+export const skills = [
+  { area: "Robotics and AI", app: "projects", entry: "pioneer-project",
+    items: ["ROS 2", "Language-model control", "Natural language processing"] },
+  { area: "Machine learning", app: "projects", entry: "ensemble", items: ["Machine learning"] },
+  { area: "Systems programming", app: "projects", entry: "computing",
+    items: ["High-performance computing", "Parallel programming", "Distributed-memory programming"] },
+  { area: "Mainframe development", app: "work", entry: "role-terminal",
+    items: ["z/OS", "HLASM", "JCL", "REXX", "COBOL", "ISPF", "CICS", "IBM IMS", "Db2", "VSAM"] },
+  { area: "Web development", app: "work", entry: "role-djangoStack",
+    items: ["Django", "Full-stack development"] },
+];
