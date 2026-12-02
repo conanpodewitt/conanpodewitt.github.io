@@ -6,9 +6,9 @@ Address the owner as Conan. Po is his middle name.
 
 ## Desktop
 
-- `index.html` contains the system bar, six application launchers, one foreground window, taskbar and a readable introductory card with a résumé link. The card and PDF work with JavaScript disabled.
+- `index.html` contains the system bar, six application launchers, independent overlapping file windows, taskbar and a readable introductory card with a résumé link. The card and PDF work with JavaScript disabled.
 - `static/css/desktop.css` owns the complete interface. The local pixel-art wallpaper is `static/images/perth-skyline.png`. ImageGen adapted [Perth skyline 2024](https://commons.wikimedia.org/wiki/File:Perth_skyline_2024.jpg) by GenericWikiUser1 (CC0), keeping the photographed skyline and changing the light to dusk. Hand-drawn 22px launcher sprites live in `static/images/desk-icons/`. The thinking-face sprite in `static/images/thinking-face.png` adapts the original face logo for Show desktop and the favicon. The narrow layout moves files above the window and crops the landscape.
-- `src/desktop.js` owns window state. Each open file keeps its content, scroll offset and dragged position while switching or minimised. Closing clears that file’s state. Escape minimises the foreground file. The taskbar shows an icon and label for each open file. Show desktop minimises the foreground file and preserves every open file for restoration. The clock uses Australia/Perth.
+- `src/desktop.js` owns window state. Dragging the wallpaper highlights intersecting launchers until the next wallpaper selection. Each open file keeps its content, scroll offset and dragged position while switching or minimised. Closing clears that file’s state. Escape minimises the foreground file. The taskbar shows an icon and label for each open file. Show desktop minimises all visible files and preserves every open file for restoration. The clock uses Australia/Perth.
 - Work history, education and skills live in `src/resumeContent.js`. Keep professional details factual. The MPE ended in November 2025. Keep phone numbers off the web page. The PDF at `static/files/conanpodewitt.pdf` can differ. Contact email is `conanpodewitt@gmail.com`.
 - Profile and PDF links open on user action with `noopener noreferrer`. The desktop itself has no WebGL requirement.
 

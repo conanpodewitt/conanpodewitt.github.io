@@ -87,7 +87,11 @@ export function startDrive(dialog) {
   listen(dialog,"pointerdown",event=>{if(event.pointerType==="touch" && !event.target.closest("[data-toggle-controls]")) setTouch(true);});
   let nextScan=0;
   const pulses=new Map();
-  function clearInputs() { keys.clear(); touches.clear(); pulses.clear(); }
+  const pedals=dialog.querySelectorAll("[data-drive]");
+  function clearInputs() {
+    keys.clear(); touches.clear(); pulses.clear();
+    for(const button of pedals) button.classList.remove("held");
+  }
   for (const type of ["keydown","keyup"]) listen(dialog,type,event => {
     if (prompt || !bindings[event.code] || event.metaKey || event.ctrlKey || event.altKey) return;
     pulses.clear();
@@ -96,7 +100,7 @@ export function startDrive(dialog) {
     if (type === "keydown") keys.add(event.code);
     else keys.delete(event.code);
   });
-  for(const button of dialog.querySelectorAll("[data-drive]")) {
+  for(const button of pedals) {
     let pressedAt;
     listen(button,"pointerdown",e=>{
       if(prompt || e.button !== 0) return;
@@ -104,12 +108,16 @@ export function startDrive(dialog) {
       pulses.delete(button.dataset.drive);
       button.setPointerCapture(e.pointerId);
       touches.set(e.pointerId,button.dataset.drive);
+      button.classList.add("held");
     });
     // A brief tap or keyboard activation nudges the robot. Held pedals remain continuous.
     listen(button,"click",e=>{
       if(!prompt && (e.detail===0 || performance.now()-pressedAt<160)) pulses.set(button.dataset.drive,.25);
     });
-    listen(button,"lostpointercapture",e=>touches.delete(e.pointerId));
+    listen(button,"lostpointercapture",e=>{
+      touches.delete(e.pointerId);
+      button.classList.toggle("held",[...touches.values()].includes(button.dataset.drive));
+    });
   }
   function cancelInputs() { clearInputs(); run.charge=0; }
   listen(window,"blur",cancelInputs);

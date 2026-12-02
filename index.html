@@ -7,7 +7,7 @@
   <title>Conan (Po) Dewitt</title>
   <meta name="description" content="The personal desktop of Conan Po Dewitt, a software engineer in Perth, Western Australia.">
   <link rel="icon" href="static/images/favicon.ico?v=2">
-  <link rel="stylesheet" href="static/css/desktop.css?v=16">
+  <link rel="stylesheet" href="static/css/desktop.css?v=18">
   <script type="importmap">{"imports":{"three":"./static/vendor/three/three.module.js","three/addons/":"./static/vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -25,13 +25,13 @@
           <button data-file="contact"><img src="static/images/desk-icons/contact.png" alt="" width="44" height="44">Address book</button>
           <button class="game-icon" data-play-drive hidden><img src="static/images/desk-icons/runner.png" alt="" width="44" height="44">Lab runner</button>
         </nav>
-        <section id="window" aria-labelledby="window-title" class="window">
+        <section aria-labelledby="window-title" class="window">
           <header class="titlebar">
             <h2 id="window-title">Read me</h2>
-            <button id="minimise" aria-label="Minimise window">−</button>
-            <button id="close" aria-label="Close window">×</button>
+            <button data-minimise aria-label="Minimise window">−</button>
+            <button data-close aria-label="Close window">×</button>
           </header>
-          <div id="content" class="content" tabindex="0">
+          <div class="content" tabindex="0">
             <article class="card">
               <header class="profile-heading">
                 <h3>Conan (Po) Dewitt</h3>
@@ -68,12 +68,12 @@
         <canvas class="radar" width="184" height="184" aria-label="Local lidar returns" role="img"></canvas>
       </aside>
       <div id="drive-controls" class="drive-controls" role="group" aria-label="Touch driving controls">
-        <div><button data-drive="left" aria-label="Steer left">◀</button><button data-drive="right" aria-label="Steer right">▶</button></div>
-        <div><button data-drive="reverse" aria-label="Brake and reverse">▼</button><button data-drive="forward" aria-label="Accelerate">▲</button></div>
+        <div><button data-drive="left" aria-label="Steer left"></button><button data-drive="right" aria-label="Steer right"></button></div>
+        <div><button data-drive="reverse" aria-label="Brake and reverse"></button><button data-drive="forward" aria-label="Accelerate"></button></div>
       </div>
     </div>
   </dialog>
   <noscript><style>.files,.titlebar button,.taskbar{display:none}</style><p>Email <a href="mailto:conanpodewitt@gmail.com">Conan</a></p></noscript>
-  <script type="module" src="src/desktop.js?v=15"></script>
+  <script type="module" src="src/desktop.js?v=17"></script>
 </body>
 </html>

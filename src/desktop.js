@@ -1,17 +1,16 @@
 import { education, experience, projects, skills } from "./resumeContent.js?v=6";
 
 const workspace = document.querySelector("#workspace");
-const pane = document.querySelector("#window");
-const bar = pane.querySelector(".titlebar");
-const title = document.querySelector("#window-title");
-const content = document.querySelector("#content");
+const shell = workspace.querySelector(".window");
+const about = shell.querySelector(".card");
+about.remove();
+shell.remove();
 const tasks = document.querySelector("#tasks");
 const files = document.querySelector(".files");
-const about = content.firstElementChild;
 const clock = document.querySelector("#clock");
 const openFiles = new Map();
 let active = null;
-let drag = null;
+let layer = 0;
 const machines = {
   pioneer: "Pioneer 3-AT",
   mainframe: "Mainframe",
@@ -39,6 +38,7 @@ function illustration(id) {
 
 function workFile() {
   const page = element("article", "");
+  page.append(element("h3", "Work experience"));
 
   for (const job of experience) {
     const details = document.createElement("details");
@@ -83,6 +83,7 @@ function skillsSection() {
 
 function projectsFile() {
   const page = element("article", "");
+  page.append(element("h3", "Projects"));
   for (const project of projects) {
     const entry = document.createElement("details");
     entry.open = project === projects[0];
@@ -123,6 +124,7 @@ function studyFile() {
 function contactFile() {
   const page = element("article", "");
   page.className = "contact-list";
+  page.append(element("h3", "Contact details"));
 
   for (const [label, href] of [
     ["conanpodewitt@gmail.com", "mailto:conanpodewitt@gmail.com"],
@@ -143,80 +145,141 @@ function contactFile() {
 
 const pages = { about: () => about, work: workFile, projects: projectsFile, study: studyFile, contact: contactFile };
 
-function placeWindow(position) {
-  pane.style.left = position ? Math.max(0, Math.min(position.x, workspace.clientWidth - pane.offsetWidth)) + "px" : "";
-  pane.style.top = position ? Math.max(0, Math.min(position.y, workspace.clientHeight - pane.offsetHeight)) + "px" : "";
+function placeWindow(pane, x, y) {
+  pane.style.left = Math.max(0, Math.min(x, workspace.clientWidth - pane.offsetWidth)) + "px";
+  pane.style.top = Math.max(0, Math.min(y, workspace.clientHeight - pane.offsetHeight)) + "px";
+}
+
+function activate(file) {
+  if (active === file) return;
+  if (active) {
+    active.task.setAttribute("aria-pressed", "false");
+    active.pane.classList.remove("foreground");
+  }
+  active = file;
+  if (file) {
+    file.pane.style.zIndex = ++layer;
+    file.pane.classList.add("foreground");
+    file.task.setAttribute("aria-pressed", "true");
+  }
+}
+
+function hide(file, close = false) {
+  file.pane.hidden = true;
+  if (close) {
+    file.pane.remove();
+    for (const model of file.content.querySelectorAll("desk-model")) model.release?.();
+    file.task.remove();
+    openFiles.delete(file.id);
+  }
+  const next = [...openFiles.values()].filter(item => !item.pane.hidden)
+    .sort((a,b) => Number(b.pane.style.zIndex) - Number(a.pane.style.zIndex))[0];
+  activate(next);
+  (next?.content ?? (close ? file.launcher : file.task)).focus({preventScroll:true});
+}
+
+function createWindow(id) {
+  const launcher = files.querySelector('[data-file="' + id + '"]');
+  const pane = shell.cloneNode(true);
+  const title = pane.querySelector("h2");
+  title.id = "title-" + id;
+  title.textContent = launcher.textContent.trim();
+  pane.setAttribute("aria-labelledby", title.id);
+  const content = pane.querySelector(".content");
+  content.append(pages[id]());
+  const task = element("button", "");
+  task.title = title.textContent;
+  task.append(launcher.querySelector("img").cloneNode(), element("span", task.title));
+  tasks.append(task);
+  workspace.append(pane);
+  const file = {id, launcher, pane, content, task};
+  const offset = openFiles.size * (workspace.clientWidth <= 640 ? 5 : 26);
+  placeWindow(pane, pane.offsetLeft + offset, pane.offsetTop + offset);
+  openFiles.set(id, file);
+  task.addEventListener("click", () => active === file ? hide(file) : show(id));
+  pane.addEventListener("pointerdown", () => activate(file), true);
+  pane.addEventListener("focusin", () => activate(file));
+  pane.querySelector("[data-minimise]").addEventListener("click", () => hide(file));
+  pane.querySelector("[data-close]").addEventListener("click", () => hide(file, true));
+  pane.addEventListener("keydown", event => {
+    if (event.key === "Escape") hide(file);
+  });
+  const bar = pane.querySelector(".titlebar");
+  let grab;
+  bar.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || !event.isPrimary || event.target.closest("button")) return;
+    grab = [event.clientX - pane.offsetLeft, event.clientY - pane.offsetTop];
+    bar.setPointerCapture(event.pointerId);
+  });
+  bar.addEventListener("pointermove", event => {
+    if (bar.hasPointerCapture(event.pointerId)) placeWindow(pane, event.clientX-grab[0], event.clientY-grab[1]);
+  });
+  return file;
 }
 
 function show(id, focus = true) {
-  if (active) openFiles.get(active).scroll = content.scrollTop;
-  if (!openFiles.has(id)) {
-    const launcher = files.querySelector('[data-file="' + id + '"]');
-    const task = document.createElement("button");
-    task.title = launcher.textContent.trim();
-    task.append(launcher.querySelector("img").cloneNode(), element("span", task.title));
-    task.addEventListener("click", () => active === id ? hide(false) : show(id));
-    tasks.append(task);
-    openFiles.set(id, { page: pages[id](), task, scroll: 0, position: null });
-  }
-  active = id;
-  const file = openFiles.get(id);
-  title.textContent = file.task.title;
-  content.replaceChildren(file.page);
-  pane.hidden = false;
-  content.scrollTop = file.scroll;
-  placeWindow(file.position);
-  for (const [key, item] of openFiles) item.task.setAttribute("aria-pressed", String(key === id));
-  if (focus) content.focus({ preventScroll: true });
+  const file = openFiles.get(id) ?? createWindow(id);
+  file.pane.hidden = false;
+  placeWindow(file.pane, file.pane.offsetLeft, file.pane.offsetTop);
+  activate(file);
+  if (focus) file.content.focus({preventScroll:true});
+  return file;
 }
 
-function hide(close) {
-  if (!active) return;
-  const id = active;
-  const file = openFiles.get(id);
-  file.scroll = content.scrollTop;
-  active = null;
-  pane.hidden = true;
-  file.task.setAttribute("aria-pressed", "false");
-  if (close) {
-    content.replaceChildren();
-    for (const model of file.page.querySelectorAll("desk-model")) model.release?.();
-    file.task.remove();
-    openFiles.delete(id);
-  }
-  (close ? files.querySelector('[data-file="' + id + '"]') : file.task).focus();
-}
-
-files.addEventListener("click", (event) => {
-  const file = event.target.closest("[data-file]");
-  if (file) show(file.dataset.file);
+files.addEventListener("click", event => {
+  const launcher = event.target.closest("[data-file]");
+  if (launcher) show(launcher.dataset.file);
 });
 document.querySelector("#show-desktop").addEventListener("click", event => {
-  hide(false);
-  const button = event.currentTarget;
-  button.focus();
-  button.animate([{ backgroundColor:"#cbc6b6" }, { backgroundColor:"var(--silver)" }], 180);
+  for (const file of openFiles.values()) file.pane.hidden = true;
+  activate(null);
+  event.currentTarget.focus();
 });
-document.querySelector("#minimise").addEventListener("click", () => hide(false));
-document.querySelector("#close").addEventListener("click", () => hide(true));
-pane.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") hide(false);
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) button.animate([{backgroundColor:getComputedStyle(button).getPropertyValue("--pressed-face")}, {}], 180);
 });
-
-bar.addEventListener("pointerdown", (event) => {
-  if (event.button !== 0 || !event.isPrimary || event.target.closest("button")) return;
-  drag = { x: event.clientX - pane.offsetLeft, y: event.clientY - pane.offsetTop };
-  bar.setPointerCapture(event.pointerId);
-});
-bar.addEventListener("pointermove", (event) => {
-  if (!active || !drag || !bar.hasPointerCapture(event.pointerId)) return;
-  placeWindow({ x: event.clientX - drag.x, y: event.clientY - drag.y });
-  openFiles.get(active).position = { x: pane.offsetLeft, y: pane.offsetTop };
-});
-bar.addEventListener("lostpointercapture", () => { drag = null; });
 new ResizeObserver(() => {
-  if (active) placeWindow(openFiles.get(active).position);
+  for (const {pane} of openFiles.values()) {
+    if (!pane.hidden) placeWindow(pane, pane.offsetLeft, pane.offsetTop);
+  }
 }).observe(workspace);
+
+const marquee = element("div", "", "selection-box");
+marquee.hidden = true;
+workspace.append(marquee);
+let origin;
+function drawSelection(event) {
+  const rect = workspace.getBoundingClientRect();
+  const x = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
+  const y = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
+  marquee.style.left = Math.min(x, origin.x) + "px";
+  marquee.style.top = Math.min(y, origin.y) + "px";
+  marquee.style.width = Math.abs(x - origin.x) + "px";
+  marquee.style.height = Math.abs(y - origin.y) + "px";
+  const selection = marquee.getBoundingClientRect();
+  for (const launcher of files.children) {
+    const icon = launcher.getBoundingClientRect();
+    launcher.classList.toggle("selected", selection.width > 0 && selection.height > 0 &&
+      icon.left < selection.right && icon.right > selection.left &&
+      icon.top < selection.bottom && icon.bottom > selection.top);
+  }
+}
+workspace.addEventListener("pointerdown", event => {
+  if (event.target !== workspace || event.pointerType !== "mouse" || event.button !== 0) return;
+  event.preventDefault();
+  const rect = workspace.getBoundingClientRect();
+  origin = {x:event.clientX-rect.left, y:event.clientY-rect.top};
+  marquee.hidden = false;
+  drawSelection(event);
+  workspace.setPointerCapture(event.pointerId);
+});
+workspace.addEventListener("pointermove", event => {
+  if (workspace.hasPointerCapture(event.pointerId)) drawSelection(event);
+});
+workspace.addEventListener("lostpointercapture", event => {
+  if (event.target === workspace) marquee.hidden = true;
+});
 
 const perthTime = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Perth", hour: "2-digit", minute: "2-digit", hour12: false });
 function updateClock() {
@@ -229,10 +292,10 @@ setInterval(updateClock, 10000);
 
 
 about.querySelector(".jump").hidden = false;
-content.addEventListener("click", event => {
+workspace.addEventListener("click", event => {
   const link = event.target.closest("button[data-entry]");
   if (!link) return;
-  if (active !== link.dataset.app) show(link.dataset.app, false);
+  const {content} = show(link.dataset.app, false);
   const heading = document.getElementById(link.dataset.entry);
   const entry = heading.closest("details");
   if (entry) entry.open = true;
